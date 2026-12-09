@@ -42,6 +42,7 @@ import org.myphotodiary.cms.settings.AppSettingsService;
 import org.myphotodiary.cms.user.UserService;
 import org.myphotodiary.cms.user.dto.CreateUserRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -72,6 +73,8 @@ class SharedSearchShareTest {
 
 	@Autowired
 	private ShareController shareController;
+	@Autowired
+	private ShareLinkPreviewController previewController;
 	@Autowired
 	private GalleryService galleryService;
 	@Autowired
@@ -144,6 +147,20 @@ class SharedSearchShareTest {
 		assertThat(shared.sharedCount()).isEqualTo(2);
 		assertThat(view.images()).extracting(PublicImageResponse::id).containsExactlyInAnyOrder(oneStar.id(), fourStars.id())
 				.doesNotContain(unrated.id(), elsewhere.id());
+	}
+
+	@Test
+	void shareStarred_linkPreviewShowsAStarredPicture() throws IOException {
+		galleryService.uploadImage(auth, directoryId, jpegFile("unrated.jpg"));
+		ImageResponse starred = galleryService.uploadImage(auth, directoryId, jpegFile("starred.jpg"));
+		galleryService.requireImage(starred.id()).setRating(Image.GOOD);
+
+		SearchShareResponse shared = shareController.shareStarred(auth, directoryId);
+		MockHttpServletRequest request = new MockHttpServletRequest();
+		String html = previewController.searchPreview(shared.id(), shared.token(), request);
+
+		assertThat(html).contains("og:image").contains("/api/public/images/" + starred.id() + "/web?token=")
+				.contains("/share/search/" + shared.id() + "?token=");
 	}
 
 	@Test
