@@ -117,6 +117,12 @@ public class ShareController {
 		return sharedSearchService.share(authentication, request);
 	}
 
+	/** Shares the starred pictures of a sequence (20/11/2026) - same frozen list and public view as a shared search result. */
+	@PostMapping("/api/directories/{directoryId}/starred-share")
+	public SearchShareResponse shareStarred(Authentication authentication, @PathVariable Long directoryId) {
+		return sharedSearchService.shareStarred(authentication, directoryId);
+	}
+
 	/** Public view of a shared search result: its pictures still available, in order, each with its own sequence comment. */
 	@GetMapping("/api/public/search-shares/{sharedSearchId}")
 	public PublicSearchShareResponse publicSearchShare(@PathVariable Long sharedSearchId, @RequestParam String token) {

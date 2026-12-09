@@ -40,8 +40,12 @@ import { MobileIcon } from './MobileIcon';
  * only by the Web Share API's absence fallback (MobileApp's own
  * `shareLink`), where copying to the clipboard has no other visible
  * feedback of its own the way handing off to the OS share sheet does.
+ *
+ * Third button (20/11/2026, explicit ask): share the starred pictures of
+ * the current sequence (at least one star) - only offered while browsing a
+ * sequence, not a search result.
  */
-export function MobileSharePopup({ open, onClose, onShareImage, onShareSequence, canShareImage, canShareSequence, busy, error, status, sequenceLabel }) {
+export function MobileSharePopup({ open, onClose, onShareImage, onShareSequence, onShareStarred, canShareImage, canShareSequence, canShareStarred, busy, error, status, sequenceLabel }) {
 	const { t } = useTranslation();
 	if (!open) return null;
 
@@ -60,6 +64,11 @@ export function MobileSharePopup({ open, onClose, onShareImage, onShareSequence,
 				<button type="button" onClick={onShareSequence} disabled={!canShareSequence || busy}>
 					<MobileIcon name="share" /> {sequenceLabel ?? t('mobile.shareCurrentSequence')}
 				</button>
+				{onShareStarred && (
+					<button type="button" onClick={onShareStarred} disabled={!canShareStarred || busy}>
+						<MobileIcon name="share" /> {t('mobile.shareStarredImages')}
+					</button>
+				)}
 			</div>
 		</>
 	);

@@ -24,6 +24,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.myphotodiary.cms.gallery.ShareTokenService.ShareScope;
+import org.myphotodiary.cms.gallery.dto.ImageResponse;
 import org.myphotodiary.cms.gallery.dto.SearchShareRequest;
 import org.myphotodiary.cms.gallery.dto.SearchShareResponse;
 import org.myphotodiary.cms.settings.AppSettingsService;
@@ -88,6 +89,33 @@ public class SharedSearchService {
 		if (shareable.isEmpty()) {
 			throw new IllegalArgumentException(videoSharing ? "This search has nothing to share" : "This search has no picture to share (video sharing is turned off)");
 		}
+		return freeze(authentication, shareable);
+	}
+
+	/**
+	 * Shares the starred pictures of one sequence (20/11/2026, explicit ask -
+	 * mobile Share popup's "Share starred pictures"): every picture of the
+	 * sequence rated at least one star, in the sequence's own display order.
+	 * Stored and served exactly like a shared search result (same table, same
+	 * {@code /share/search/} link, same maximum and 30-day lifetime) - it is a
+	 * frozen list of pictures too. Read access to the sequence is checked by
+	 * {@link GalleryService#listImages}.
+	 */
+	@Transactional
+	public SearchShareResponse shareStarred(Authentication authentication, Long directoryId) {
+		boolean videoSharing = appSettingsService.isVideoSharingAllowed();
+		List<Long> shareable = galleryService.listImages(authentication, directoryId).stream()
+				.filter(img -> img.rating() > Image.NOT_RATED)
+				.filter(img -> videoSharing || !MediaType.VIDEO.name().equals(img.mediaType()))
+				.map(ImageResponse::id)
+				.toList();
+		if (shareable.isEmpty()) {
+			throw new IllegalArgumentException("This sequence has no starred picture to share");
+		}
+		return freeze(authentication, shareable);
+	}
+
+	private SearchShareResponse freeze(Authentication authentication, List<Long> shareable) {
 		int max = appSettingsService.get().getMaxShareSize();
 		List<Long> frozen = shareable.size() > max ? shareable.subList(0, max) : shareable;
 

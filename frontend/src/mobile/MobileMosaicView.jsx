@@ -17,6 +17,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthImage } from '../gallery/AuthImage';
+
+// Image.NOT_RATED on the backend - any rating above it means at least one star.
+const NOT_RATED = -1;
 import { usePinchGesture } from './usePinchGesture';
 import { useDoubleTap } from './useDoubleTap';
 import { useBlockNativePageZoom } from './useBlockNativePageZoom';
@@ -183,7 +186,7 @@ function packIntoPages(images, aspectRatios, availableWidth, rowHeight, rowsPerP
  * *and* toggles the chrome, which reads as one sensible outcome rather than
  * a conflict; nothing here tries to suppress the click to prevent that.
  */
-export function MobileMosaicView({ images, currentId, onSelect, onPinchIn, onDoubleTap }) {
+export function MobileMosaicView({ images, currentId, onSelect, onPinchIn, onDoubleTap, onRate }) {
 	// Bars stay put on this screen too (see useBlockNativePageZoom).
 	useBlockNativePageZoom();
 	const { t } = useTranslation();
@@ -370,6 +373,17 @@ export function MobileMosaicView({ images, currentId, onSelect, onPinchIn, onDou
 											<div className="mobile-mosaic-thumb-img" />
 										)}
 										{image.mediaType === 'VIDEO' && <span className="filmstrip-video-badge" aria-hidden="true" />}
+										{onRate && (
+											<span
+												className={`mobile-mosaic-star${image.rating > NOT_RATED ? '' : ' mobile-mosaic-star-empty'}`}
+												role="button"
+												aria-label={t('mobile.rateImage')}
+												onClick={(e) => {
+													e.stopPropagation();
+													onRate(image.id);
+												}}
+											/>
+										)}
 									</div>
 								))}
 							</div>

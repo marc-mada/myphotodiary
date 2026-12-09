@@ -130,6 +130,18 @@ see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Release Notes
 
+### Unreleased
+
+- **Search result order**: with a **Since** date, results are now listed
+  oldest first, like the Gallery; without one, the most recent come
+  first (desktop, mobile and shared search results).
+- **Starred pictures on mobile**: in the mosaic view, a small star sits
+  on each thumbnail (filled when rated, an outline otherwise); tapping it
+  opens a popup to rate the picture from 0 to 4 stars. The Share popup gets a third
+  choice, **Share starred pictures**, sharing only the starred pictures
+  of the current sequence (same 30-day snapshot link as a shared search
+  result).
+
 ### 2.16.0 — 2026-10-31
 
 - **Search by group**: a new **Group** filter on the Search screen,

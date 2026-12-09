@@ -128,6 +128,32 @@ class SharedSearchShareTest {
 	}
 
 	@Test
+	void shareStarred_freezesOnlyTheSequencePicturesWithAtLeastOneStar() throws IOException {
+		ImageResponse unrated = galleryService.uploadImage(auth, directoryId, jpegFile("unrated.jpg"));
+		ImageResponse oneStar = galleryService.uploadImage(auth, directoryId, jpegFile("one.jpg"));
+		ImageResponse fourStars = galleryService.uploadImage(auth, directoryId, jpegFile("four.jpg"));
+		galleryService.requireImage(oneStar.id()).setRating(Image.POOR);
+		galleryService.requireImage(fourStars.id()).setRating(Image.VERY_GOOD);
+		DirectoryResponse otherDir = galleryService.createDirectory(auth, new CreateDirectoryRequest("2026/08/other-" + Long.toString(System.nanoTime(), 36), null));
+		ImageResponse elsewhere = galleryService.uploadImage(auth, otherDir.id(), jpegFile("elsewhere.jpg"));
+		galleryService.requireImage(elsewhere.id()).setRating(Image.VERY_GOOD);
+
+		SearchShareResponse shared = shareController.shareStarred(auth, directoryId);
+		PublicSearchShareResponse view = shareController.publicSearchShare(shared.id(), shared.token());
+
+		assertThat(shared.sharedCount()).isEqualTo(2);
+		assertThat(view.images()).extracting(PublicImageResponse::id).containsExactlyInAnyOrder(oneStar.id(), fourStars.id())
+				.doesNotContain(unrated.id(), elsewhere.id());
+	}
+
+	@Test
+	void shareStarred_refusedWhenNoPictureIsStarred() throws IOException {
+		galleryService.uploadImage(auth, directoryId, jpegFile("unrated.jpg"));
+
+		assertThatThrownBy(() -> shareController.shareStarred(auth, directoryId)).isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
 	void share_doesNotGrantAccessToAPictureOutsideTheFrozenResult() throws IOException {
 		galleryService.uploadImage(auth, directoryId, jpegFile("in.jpg"));
 		DirectoryResponse otherDir = galleryService.createDirectory(auth, new CreateDirectoryRequest("2026/08/unrelated-" + Long.toString(System.nanoTime(), 36), null));

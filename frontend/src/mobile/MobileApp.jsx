@@ -27,6 +27,7 @@ import { MobileImageViewer } from './MobileImageViewer';
 import { MobileMosaicView } from './MobileMosaicView';
 import { MobilePostIt } from './MobilePostIt';
 import { MobileSharePopup } from './MobileSharePopup';
+import { MobileRatingPopup } from './MobileRatingPopup';
 import { MobileSlidePanel } from './MobileSlidePanel';
 import { MobileNavPanel } from './MobileNavPanel';
 import { MobileMenuPanel } from './MobileMenuPanel';
@@ -159,6 +160,13 @@ export function MobileApp() {
 	const [shareError, setShareError] = useState(null);
 	const [shareStatus, setShareStatus] = useState(null);
 	const reportShareError = useForbiddenAwareError(setShareError);
+
+	// Mosaic rating popup (20/11/2026, explicit ask) - tapping a thumbnail's
+	// star opens it for that picture, which also becomes the current one.
+	const [ratingImageId, setRatingImageId] = useState(null);
+	const [ratingBusy, setRatingBusy] = useState(false);
+	const [ratingError, setRatingError] = useState(null);
+	const reportRatingError = useForbiddenAwareError(setRatingError);
 
 	// "Online capture" user setting (26/10/2026, explicit ask) - the menu's
 	// Camera and Film entries are hidden unless it is on. Edited from the
@@ -533,13 +541,26 @@ export function MobileApp() {
 	// server-side freeze as desktop (SharedSearchService). When the result
 	// was cut at the app-wide maximum, the popup stays open with the warning
 	// even after the phone's share sheet, so the sharer actually sees it.
-	async function handleShareSearchResult() {
+	function handleShareSearchResult() {
 		if (!lastSearchFilters) return;
+		shareFrozenList(() => shareApi.shareSearch(lastSearchFilters));
+	}
+
+	// Shares the pictures of the current sequence rated at least one star
+	// (20/11/2026, explicit ask) - frozen on the server like a search result
+	// (SharedSearchService.shareStarred), so the same /share/search/ link,
+	// maximum and truncation warning.
+	function handleShareStarred() {
+		if (!activeDirectory) return;
+		shareFrozenList(() => shareApi.shareStarred(activeDirectory.id));
+	}
+
+	async function shareFrozenList(create) {
 		setShareBusy(true);
 		setShareError(null);
 		setShareStatus(null);
 		try {
-			const shared = await shareApi.shareSearch(lastSearchFilters);
+			const shared = await create();
 			const warning = shared.truncated ? t('search.shareTruncated', { count: shared.sharedCount, total: shared.matchCount }) : null;
 			const result = await shareLink(`/share/search/${shared.id}?token=${encodeURIComponent(shared.token)}`, t('common.appName'));
 			if (warning) {
@@ -639,6 +660,31 @@ export function MobileApp() {
 		}
 		setViewMode('single');
 	}
+	function handleMosaicRate(id) {
+		if (activePanel) {
+			setActivePanel(null);
+			return;
+		}
+		setCurrentId(id);
+		setRatingError(null);
+		setRatingImageId(id);
+	}
+
+	async function handleSaveRating(rating) {
+		const id = ratingImageId;
+		setRatingBusy(true);
+		setRatingError(null);
+		try {
+			const updated = await galleryApi.updateImage(id, { rating });
+			setImages((prev) => prev.map((img) => (img.id === id ? updated : img)));
+			setRatingImageId(null);
+		} catch (err) {
+			reportRatingError(err);
+		} finally {
+			setRatingBusy(false);
+		}
+	}
+
 	function handleMosaicSelect(id) {
 		if (activePanel) {
 			setActivePanel(null);
@@ -679,9 +725,19 @@ export function MobileApp() {
 				sequenceLabel={searchActive ? t('mobile.shareSearchResult') : undefined}
 				canShareImage={currentImage != null && (currentImage.mediaType !== 'VIDEO' || videoSharingAllowed)}
 				canShareSequence={searchActive ? images.length > 0 && lastSearchFilters != null : activeDirectory != null}
+				onShareStarred={searchActive ? undefined : handleShareStarred}
+				canShareStarred={activeDirectory != null && images.some((img) => img.rating > -1 && (img.mediaType !== 'VIDEO' || videoSharingAllowed))}
 				busy={shareBusy}
 				error={shareError}
 				status={shareStatus}
+			/>
+
+			<MobileRatingPopup
+				image={ratingImageId != null ? images.find((img) => img.id === ratingImageId) : null}
+				onClose={() => setRatingImageId(null)}
+				onRate={handleSaveRating}
+				busy={ratingBusy}
+				error={ratingError}
 			/>
 
 			<div className="mobile-home-main">
@@ -718,6 +774,7 @@ export function MobileApp() {
 							onSelect={handleMosaicSelect}
 							onPinchIn={handlePinchInToSingle}
 							onDoubleTap={handleImageTap}
+							onRate={handleMosaicRate}
 						/>
 					) : (
 						<MobileImageViewer

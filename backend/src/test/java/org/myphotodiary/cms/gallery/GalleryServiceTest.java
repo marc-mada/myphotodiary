@@ -837,6 +837,25 @@ class GalleryServiceTest {
 	}
 
 	@Test
+	void search_order_oldestFirstWithASinceDate_newestFirstWithout() throws IOException {
+		ImageResponse middle = galleryService.uploadImage(auth, directoryId, jpegFile("middle.jpg"));
+		ImageResponse oldest = galleryService.uploadImage(auth, directoryId, jpegFile("oldest.jpg"));
+		ImageResponse newest = galleryService.uploadImage(auth, directoryId, jpegFile("newest.jpg"));
+		galleryService.requireImage(middle.id()).setCaptureDate(java.time.LocalDateTime.of(2026, 3, 15, 12, 0));
+		galleryService.requireImage(oldest.id()).setCaptureDate(java.time.LocalDateTime.of(2026, 3, 1, 12, 0));
+		galleryService.requireImage(newest.id()).setCaptureDate(java.time.LocalDateTime.of(2026, 3, 30, 12, 0));
+		List<Long> ours = List.of(oldest.id(), middle.id(), newest.id());
+
+		ImageSearchResponse since = galleryService.search(auth, null, null, java.time.LocalDate.of(2026, 1, 1), null, null, 0, 100);
+		assertThat(since.images()).extracting(ImageResponse::id).filteredOn(ours::contains)
+				.containsExactly(oldest.id(), middle.id(), newest.id());
+
+		ImageSearchResponse tillOnly = galleryService.search(auth, null, null, null, java.time.LocalDate.of(2026, 12, 31), null, 0, 100);
+		assertThat(tillOnly.images()).extracting(ImageResponse::id).filteredOn(ours::contains)
+				.containsExactly(newest.id(), middle.id(), oldest.id());
+	}
+
+	@Test
 	void search_byText_matchesSequenceNameCaseInsensitively() throws IOException {
 		// directoryId's own path (createDirectory, @BeforeEach) ends in
 		// "test-<random>" - its "sequence name" per GalleryService's own

@@ -50,6 +50,10 @@ export const shareApi = {
 			body: { attributeNames, minRating, fromDate, toDate, text, mediaType: mediaType || null, group: group || null },
 		}),
 
+	// Starred pictures of a sequence (20/11/2026) - frozen like a search
+	// result, same response and same /share/search/ public link.
+	shareStarred: (directoryId) => apiFetch(`/api/directories/${directoryId}/starred-share`, { method: 'POST' }),
+
 	getPublicSearchShare: (sharedSearchId, token) => publicFetch(`/api/public/search-shares/${sharedSearchId}?token=${encodeURIComponent(token)}`),
 };
 

@@ -321,7 +321,8 @@ public class GalleryService {
 
 	/**
 	 * Every image matching the criteria, readable by the caller, in search
-	 * order (newest first) - the full list {@link #search} pages through, and
+	 * order (oldest first when {@code fromDate} is given, newest first
+	 * otherwise) - the full list {@link #search} pages through, and
 	 * what a shared search result freezes (SharedSearchService, 04/10/2026),
 	 * so both always agree on what "this search's result" is.
 	 */
@@ -388,9 +389,11 @@ public class GalleryService {
 				.filter(img -> !hasOrCriteria
 						|| (hasTags && finalTagMatchedImages.contains(img))
 						|| (textApplicable && matchesText(img, needle)))
-				// Most recent first - a reasonable default the legacy JP-QL
-				// queries didn't actually specify an order for.
-				.sorted(Comparator.comparing(Image::getCaptureDate, Comparator.nullsLast(Comparator.reverseOrder()))
+				// With a "Since" date, oldest first - the gallery's own order,
+				// reading forward from that date; without one, most recent
+				// first (20/11/2026, explicit ask). No date always last.
+				.sorted(Comparator.comparing(Image::getCaptureDate, Comparator.nullsLast(
+						fromDate != null ? Comparator.<LocalDateTime>naturalOrder() : Comparator.<LocalDateTime>reverseOrder()))
 						.thenComparing(Image::getId))
 				.toList();
 		return filtered;

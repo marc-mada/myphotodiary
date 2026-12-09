@@ -2670,6 +2670,15 @@ button.danger {
 	justify-content: center;
 }
 
+/* Disabled choices (e.g. "Share starred pictures" with no starred picture,
+   20/11/2026) - the explicit colors above otherwise make a disabled button
+   look exactly like an active one. */
+.mobile-share-popup button:disabled {
+	color: rgb(100, 100, 100);
+	border-color: rgb(55, 55, 55);
+	cursor: default;
+}
+
 .mobile-share-close {
 	width: auto !important;
 	align-self: flex-end;
@@ -2920,6 +2929,54 @@ button.danger {
    already-loaded `<img>` sharing the class. */
 div.mobile-mosaic-thumb-img {
 	background: rgb(45, 45, 45);
+}
+
+/* Star over the upper left corner of each mosaic thumbnail (20/11/2026,
+   explicit ask): filled when the picture is rated at least one star (the
+   "on" frame of the same star.png sprite as the rating bar, scaled from
+   24px to 16px), an outline silhouette otherwise - same size and place.
+   Tapping it opens the rating popup: the span itself is a 30px tap target,
+   the visible 16px star is its ::before at the same 3px offset as before. */
+.mobile-mosaic-star {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 30px;
+	height: 30px;
+	cursor: pointer;
+	z-index: 1;
+}
+
+.mobile-mosaic-star::before {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 16px;
+	height: 16px;
+	background: url('/legacy/star.png') 0 -16px / 16px 32px no-repeat;
+	filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+
+.mobile-mosaic-star-empty::before {
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+
+/* Mosaic rating popup (MobileRatingPopup) - reuses the Share popup's own
+   frame (.mobile-share-popup); the star bar is centered and the "no star"
+   button sits under it. */
+.mobile-rating-popup .br-widget {
+	align-self: center;
+	margin: 0.25rem 0;
+}
+
+.mobile-rating-popup .mobile-rating-name {
+	margin: 0;
+	color: rgb(150, 150, 150);
+	text-align: center;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 /* Side panels (#nav-panel/#menu-panel) - absolutely positioned over

@@ -526,6 +526,12 @@ narrow that result further, on top of the text/tags match: *Videos* with
 the text "Camargue" gives the Camargue videos only. Leave every filter empty and
 nothing is searched at all.
 
+Result order: with a **Since** date, results are listed oldest first,
+the same way as in the Gallery, reading forward from that date. Without
+one, the most recent pictures come first. Pictures without a capture date
+always come last. The mobile Search screen and shared search results use
+the same order.
+
 Above the picture, the match count ("3 matches" in the screenshot above)
 shows how many pictures the current filters found. The viewer itself
 works like the Gallery screen (§2.2), with its own set of buttons in the
@@ -1035,6 +1041,14 @@ same rules as on desktop (§6) — a snapshot of at most 50 pictures. When
 the result was larger, the popup stays open after sharing and shows a
 warning with how many pictures were actually shared.
 
+While you're browsing a sequence, a third choice, **Share starred
+pictures**, shares only the pictures of the current sequence rated at
+least one star. It works like a shared search result: a
+snapshot of at most 50 pictures, valid 30 days, with the same warning
+when the sequence has more starred pictures than that. It's disabled
+when no picture of the sequence has a star, and isn't offered while
+browsing a search result.
+
 <figure>
 <img src="images/mobile-share.jpg" alt="The Share popup" width="400">
 <figcaption>The Share popup</figcaption>
@@ -1085,7 +1099,14 @@ to after selecting a sequence from Go (§9.2):
 
 Pinching out from the single-picture view switches to this grid of
 every thumbnail in the current sequence, with the current picture
-outlined in white:
+outlined in white. A small star sits in the upper left corner of every
+thumbnail: filled when the picture is rated at least one star, an
+outline when it has none:
+- **Tap the star** (filled or outline) to rate that picture: a popup
+  opens with the four stars. Tap a star to give that many, or **No
+  star** to remove the rating; it's saved at once and the popup closes.
+  The picture also becomes the current one. You need the right to edit
+  pictures in that sequence's group.
 - **Tap** a thumbnail to make it the current picture — the white
   outline moves to it, without leaving the mosaic.
 - **Swipe left/right** — moves between *pages* of thumbnails, not
