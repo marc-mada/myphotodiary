@@ -130,7 +130,7 @@ see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Release Notes
 
-### Unreleased
+### 2.17.0 — 2026-12-14
 
 - **Search result order**: with a **Since** date, results are now listed
   oldest first, like the Gallery; without one, the most recent come
