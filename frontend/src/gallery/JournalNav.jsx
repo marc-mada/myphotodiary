@@ -47,11 +47,7 @@ export function JournalBrand({ onHome }) {
 	const { t } = useTranslation();
 	return (
 		<button type="button" className="journal-brand" onClick={onHome} title={t('journal.home')}>
-			<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
-				{['#ff705a', '#ffad31', '#edce35', '#41c589', '#24bccc', '#5371ff', '#8654ed', '#ee63af'].map((color, i) => (
-					<rect key={color} x="14" width="12" height="19" rx="6" transform={`rotate(${i * 45} 20 20)`} fill={color} opacity=".9" />
-				))}
-			</svg>
+			<img src="/legacy/mpd.png" width="34" height="34" alt="" />
 			{t('common.appName')}
 		</button>
 	);

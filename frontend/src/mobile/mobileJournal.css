@@ -83,7 +83,7 @@
 	letter-spacing: -0.05em;
 	padding: 0;
 }
-.mobile-v3 .journal-brand svg { height: 30px; width: 30px; }
+.mobile-v3 .journal-brand img { height: 30px; width: 30px; }
 .phone-library .mobile-home-main, .phone-tab-page {
 	display: flex;
 	flex-direction: column;
