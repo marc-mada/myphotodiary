@@ -14,7 +14,7 @@
  * limitations under the License.
  ******************************************************************************/
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Thumbnail } from '../gallery/Journal';
 
@@ -22,44 +22,56 @@ import { Thumbnail } from '../gallery/Journal';
 const step = 62;
 const buffer = 6;
 
+// Same condition as the layout in mobileJournal.css: under the picture when
+// upright, a column on its right when lying down (30/12/2026, explicit ask).
+const LANDSCAPE = '(orientation: landscape)';
+function subscribeLandscape(listener) {
+	const query = window.matchMedia(LANDSCAPE);
+	query.addEventListener('change', listener);
+	return () => query.removeEventListener('change', listener);
+}
+
 export function MobileFilmstrip({ images, currentIndex, onSelect }) {
 	const { t } = useTranslation();
 	const rail = useRef(null);
+	const vertical = useSyncExternalStore(subscribeLandscape, () => window.matchMedia(LANDSCAPE).matches, () => false);
+	const scrollSide = vertical ? 'scrollTop' : 'scrollLeft';
+	const lengthSide = vertical ? 'clientHeight' : 'clientWidth';
 	const [range, setRange] = useState({ start: Math.max(0, currentIndex - buffer), end: currentIndex + buffer + 1 });
 
 	function updateRange(node) {
-		const start = Math.max(0, Math.floor(node.scrollLeft / step) - buffer);
-		const end = Math.ceil((node.scrollLeft + node.clientWidth) / step) + buffer;
+		const start = Math.max(0, Math.floor(node[scrollSide] / step) - buffer);
+		const end = Math.ceil((node[scrollSide] + node[lengthSide]) / step) + buffer;
 		setRange(prev => prev.start === start && prev.end === end ? prev : { start, end });
 	}
 
 	useLayoutEffect(() => {
 		const node = rail.current;
 		function center() {
-			node.scrollLeft = (currentIndex + 0.5) * step - node.clientWidth / 2;
+			node[scrollSide] = (currentIndex + 0.5) * step - node[lengthSide] / 2;
 			updateRange(node);
 		}
 		center();
 		// The initial observer notification must not undo an immediate swipe.
-		let width = node.clientWidth;
+		let length = node[lengthSide];
 		const resize = new ResizeObserver(() => {
-			if (width === node.clientWidth) return;
-			width = node.clientWidth;
+			if (length === node[lengthSide]) return;
+			length = node[lengthSide];
 			center();
 		});
 		resize.observe(node);
 		return () => resize.disconnect();
-	}, [currentIndex, images.length]);
+	}, [currentIndex, images.length, vertical]);
 
 	return (
 		<div className="phone-filmstrip" id="phone-filmstrip" ref={rail}
 			role="group" aria-label={t('mobile.filmstrip')} onScroll={event => updateRange(event.currentTarget)}>
-			<div style={{ width: images.length * step }}>
+			<div style={{ [vertical ? 'height' : 'width']: images.length * step }}>
 				{images.slice(range.start, range.end).map((image, offset) => {
 					const index = range.start + offset;
 					const video = image.mediaType === 'VIDEO';
 					return (
-						<button key={image.id} type="button" style={{ left: index * step + 3 }}
+						<button key={image.id} type="button" style={{ [vertical ? 'top' : 'left']: index * step + 3 }}
 							aria-current={index === currentIndex}
 							aria-label={`${index + 1} · ${video ? t('search.mediaTypeVideo') + ' · ' : ''}${image.description || image.name}`}
 							onClick={() => onSelect(image.id)}>

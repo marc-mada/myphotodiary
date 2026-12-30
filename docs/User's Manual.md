@@ -1404,7 +1404,8 @@ menu button at the top left.
 - **Viewer** — swipe, pinch to zoom, and double-tap to hide the bars, as
   in §10.1. **Pinching in** at normal size goes back to the gallery, on
   the picture you were looking at. The numbered button hides or shows the
-  filmstrip.
+  filmstrip: under the picture when the phone is upright, on its right
+  when it is lying down.
 - **See the sequence** — shown while you look at a search result, a
   favorite or a memory: opens the sequence that picture belongs to.
 - **Favorites** — tap the heart on a picture. Your favorites are personal

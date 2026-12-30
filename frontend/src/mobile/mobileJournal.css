@@ -354,6 +354,23 @@
 	.phone-filmstrip { padding-block: 4px; }
 	.phone-filmstrip > div { height: 44px; }
 }
+/* Lying down, the strip is a column on the right of the picture, which keeps
+   the height for itself (MobileFilmstrip.jsx uses the same condition). */
+@media (orientation: landscape) {
+	.mobile-v3 .phone-viewer { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+	.mobile-v3 .phone-viewer :is(.mobile-home-header, .mobile-home-footer) { grid-column: 1 / -1; }
+	.mobile-v3 .phone-viewer .mobile-home-content { grid-area: 2 / 1; min-width: 0; }
+	.phone-filmstrip {
+		grid-area: 2 / 2;
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		touch-action: pan-y;
+		margin-inline: 0 env(safe-area-inset-right);
+		padding: 0 8px;
+	}
+	.phone-filmstrip > div { width: 56px; height: auto; }
+	.mobile-v3 .phone-filmstrip button { height: 56px; }
+}
 @media (max-width: 360px) {
 	.mobile-v3 .phone-viewer .mobile-home-footer button { font-size: 9px; }
 }
