@@ -367,6 +367,11 @@ public class ImportService {
 		directory.setSequenceDate(isNewDirectory
 				? (autoSort ? imgDate.toLocalDate() : PathDateGuesser.guess(targetPath))
 				: DirectoryDateRules.updateDirDate(directory.getSequenceDate(), imgDate.toLocalDate()));
+		// Written now, not at commit: every import must write the directory
+		// table before the image table. HSQLDB locks whole tables, and two
+		// imports writing them in opposite orders deadlock - one of the two
+		// uploads then fails.
+		directoryRepository.flush();
 
 		Image image = new Image(originalFilename, directory, imgDate, mediaType);
 		// A video's place comes from its own metadata (VideoInfo, 28/10/2026);

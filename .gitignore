@@ -61,3 +61,7 @@ frontend/.certs/
 # reference, is public.)
 /CLAUDE.md
 /ANALYSIS.md
+
+# frontend/: browser journey tests' failure screenshots and traces
+frontend/test-results/
+frontend/playwright-report/

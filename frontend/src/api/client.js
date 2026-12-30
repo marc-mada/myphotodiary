@@ -94,3 +94,16 @@ export async function apiFetch(path, { method = 'GET', body, signal } = {}) {
 
 	return data;
 }
+
+let lastUpdate = Promise.resolve();
+
+/**
+ * PATCH requests are sent one after the other (31/12/2026): typing a comment
+ * then clicking a star straight away saves twice, and the server, handling
+ * both at once, lost one of the two (each one rewrites the whole row).
+ */
+export function apiUpdate(path, body) {
+	const update = lastUpdate.then(() => apiFetch(path, { method: 'PATCH', body }));
+	lastUpdate = update.catch(() => {});
+	return update;
+}

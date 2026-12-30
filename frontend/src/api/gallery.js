@@ -14,7 +14,7 @@
  * limitations under the License.
  ******************************************************************************/
 
-import { apiFetch, ApiError, getCsrfHeader } from './client';
+import { apiFetch, apiUpdate, ApiError, getCsrfHeader } from './client';
 
 /**
  * Shared by every "preview" endpoint below (previewCrop/previewRotate/
@@ -85,7 +85,7 @@ export const galleryApi = {
 		return data;
 	},
 
-	updateImage: (imageId, request) => apiFetch(`/api/images/${imageId}`, { method: 'PATCH', body: request }),
+	updateImage: (imageId, request) => apiUpdate(`/api/images/${imageId}`, request),
 
 	removeImage: (imageId) => apiFetch(`/api/images/${imageId}`, { method: 'DELETE' }),
 

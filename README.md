@@ -150,6 +150,14 @@ on mobile), **Classic gallery** switches back. User's Manual, §15.
 - **Light and dark modes** stored in your account, so they follow you
   from one device to another.
 
+Also fixed, in both interfaces:
+
+- **Two people publishing at the same time**: one of the uploads could fail
+  now and then with a server error.
+- **Lost star or comment**: typing a comment then clicking a star straight
+  away could save only one of the two.
+- **Mobile**: a swipe begun while the picture was still loading was ignored.
+
 ### 2.17.0 — 2026-12-14
 
 - **Search result order**: with a **Since** date, results are now listed

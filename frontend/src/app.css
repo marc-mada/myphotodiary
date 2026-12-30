@@ -2816,6 +2816,13 @@ button.danger {
 	color: rgb(150, 150, 150);
 }
 
+/* The placeholder disappears as soon as the picture is there: a finger put
+   down on it would lose its gesture (no touchend reaches the frame once the
+   touched element is gone). The frame itself takes the touch instead. */
+.mobile-photoframe .progressive-image {
+	pointer-events: none;
+}
+
 .mobile-visible-image {
 	max-width: 100%;
 	max-height: 100%;

@@ -14,7 +14,7 @@
  * limitations under the License.
  ******************************************************************************/
 
-import { apiFetch } from './client';
+import { apiFetch, apiUpdate } from './client';
 
 /**
  * Mirrors DirectoryController - replaces the legacy SubDirListSvr/
@@ -48,7 +48,7 @@ export const directoryTreeApi = {
 	// client call is needed again, it's the same request batchIndex already
 	// makes with a one-element paths array.
 
-	updateDetail: (directoryId, request) => apiFetch(`/api/directories/${directoryId}`, { method: 'PATCH', body: request }),
+	updateDetail: (directoryId, request) => apiUpdate(`/api/directories/${directoryId}`, request),
 
 	// `date` ({year, month}, optional - 05/10/2026): also move a year/month/name
 	// sequence to another date (DirectoryIndexerService.renameDirectory).

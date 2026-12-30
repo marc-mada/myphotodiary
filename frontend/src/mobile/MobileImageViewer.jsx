@@ -389,7 +389,7 @@ export function MobileImageViewer({
 						<AuthVideo imageId={image.id} playback={image.videoPlayback} className="mobile-visible-image" />
 					)
 				) : progressive ? (
-					<ProgressiveImage src={image.webUrl} thumbnailSrc={image.thumbnailUrl} alt={image.name} className="mobile-visible-image" />
+					<ProgressiveImage key={image.id} src={image.webUrl} thumbnailSrc={image.thumbnailUrl} alt={image.name} className="mobile-visible-image" />
 				) : (
 					<ImageComponent src={image.webUrl} alt={image.name} className="mobile-visible-image" />
 				)}

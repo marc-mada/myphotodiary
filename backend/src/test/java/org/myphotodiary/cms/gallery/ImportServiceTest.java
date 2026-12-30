@@ -266,6 +266,45 @@ class ImportServiceTest {
 	}
 
 	@Test
+	void concurrentImportsIntoDifferentSequences_dontDeadlock() throws Exception {
+		// Real bug (31/12/2026, found by the browser journey tests): two
+		// people publishing at the same time got a 500 ("serialization
+		// failure") now and then. A first picture wrote the directory then
+		// the image table, a later, more recent one the image table then the
+		// directory (its date, only flushed at commit) - HSQLDB locks whole
+		// tables, so the two orders deadlocked. Real "admin" account and
+		// explicit clean-up: same reasons as the test above.
+		Authentication concurrentAuth = new UsernamePasswordAuthenticationToken("admin", null);
+		String suffix = Long.toString(System.nanoTime(), 36);
+		int people = 4;
+		ExecutorService pool = Executors.newFixedThreadPool(people);
+		List<Future<?>> futures = new ArrayList<>();
+		try {
+			for (int p = 0; p < people; p++) {
+				String name = "deadlock-" + suffix + "-" + p;
+				futures.add(pool.submit(() -> {
+					for (int sequence = 0; sequence < 4; sequence++) {
+						for (int day = 1; day <= 5; day++) {
+							importService.importImage(concurrentAuth, jpegFile("IMG-2003010" + day + "-WA0001.jpg"), true, true, name + "-" + sequence, null, null);
+						}
+					}
+					return null;
+				}));
+			}
+			for (Future<?> future : futures) {
+				future.get(60, TimeUnit.SECONDS);
+			}
+		} finally {
+			pool.shutdownNow();
+			pool.awaitTermination(30, TimeUnit.SECONDS);
+			for (Directory directory : directoryRepository.findByPathStartingWith("2003/01/deadlock-" + suffix)) {
+				imageRepository.deleteAll(imageRepository.findByDirectory_IdOrderByNameAsc(directory.getId()));
+				directoryRepository.delete(directory);
+			}
+		}
+	}
+
+	@Test
 	void clientLastModifiedEpochMillis_usedWhenNoExifAndNoWhatsAppPattern() throws IOException {
 		// Regression test for a real production report (01/09/2026): a plain
 		// numeric filename, no EXIF - previously fell all the way to the
