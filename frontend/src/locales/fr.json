@@ -49,7 +49,7 @@
     "retry": "Réessayer"
   },
   "journal": {
-    "accountTheme": "Suivre ma présentation",
+    "menu": "Menu",
     "missingThumbnail": "Aperçu indisponible",
     "home": "Accueil",
     "filterTags": "Filtrer les tags",
@@ -318,10 +318,9 @@
   "mobile": {
     "favorites": "Favoris",
     "memories": "Ce jour-là",
-    "personal": "Favoris personnels sur cet appareil",
+    "personal": "Vos favoris personnels, visibles par vous seul",
     "noFavorites": "Touchez le cœur sur une photo pour la retrouver ici.",
     "noMemories": "Aucun souvenir à cette date dans les années précédentes.",
-    "temporaryFavorites": "Favoris temporaires. Le stockage local est indisponible.",
     "install": "Installer sur l’écran d’accueil",
     "installed": "Vous utilisez déjà l’application installée.",
     "https": "Cette adresse utilise HTTP. Pour une installation complète, utilisez le site en HTTPS. Un raccourci peut être proposé.",
@@ -346,6 +345,8 @@
     "shareCurrentImage": "Partager la photo actuelle",
     "shareCurrentSequence": "Partager la séquence actuelle",
     "shareStarredImages": "Partager les images étoilées",
+    "shareFavorites": "Partager les favoris",
+    "seeSequence": "Voir la séquence",
     "rateImage": "Noter cette photo",
     "noStar": "Aucune étoile",
     "home": "Accueil",

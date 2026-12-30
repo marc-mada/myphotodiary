@@ -65,11 +65,12 @@ export function MobileMenuPanel({ onClose, onHome, onGo, onSearch, onCamera, onF
 					<MobileIcon name="home" /> {t('mobile.home')}
 				</button>
 			</li>
-			<li>
+			{/* Gallery 3.0 browses in the gallery itself, with the path in its top bar. */}
+			{!journal && <li>
 				<button type="button" onClick={onGo}>
 					<MobileIcon name="bullets" /> {t('mobile.go')}
 				</button>
-			</li>
+			</li>}
 			<li>
 				<button type="button" onClick={item(onSearch)}>
 					<MobileIcon name="search" /> {t('mobile.search')}

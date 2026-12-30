@@ -18,7 +18,7 @@ import { AppBanner } from './components/AppBanner';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { meApi } from './api/navigation';
-import { applyPresentation, getPresentation, LIGHT_PRESENTATIONS, subscribePresentation } from './presentation';
+import { applyPresentation, getPresentation, isDarkPresentation, modePresentation, subscribePresentation } from './presentation';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { LoginForm } from './components/LoginForm';
@@ -125,13 +125,14 @@ function AppContent() {
 	const [homeVisit, setHomeVisit] = useState(0);
 	const [publishRequested, setPublishRequested] = useState(false);
 	const [searchText, setSearchText] = useState('');
-	const [theme, setTheme] = useState('light');
 	const presentation = useSyncExternalStore(subscribePresentation, getPresentation);
-	const journalDark = theme === 'account' ? !LIGHT_PRESENTATIONS.includes(presentation) : theme === 'dark';
+	const journalDark = isDarkPresentation(presentation);
 	const [stripVisible, setStripVisible] = useState(true);
+	// Narrow windows only: the sidebar is folded away (journal.css).
+	const [sidebarOpen, setSidebarOpen] = useState(false);
 	useEffect(() => {
-		if (isAuthenticated) rememberPreferences(userName, { journal, theme, stripVisible });
-	}, [userName, isAuthenticated, journal, theme, stripVisible]);
+		if (isAuthenticated) rememberPreferences(userName, { journal, stripVisible });
+	}, [userName, isAuthenticated, journal, stripVisible]);
 	const [screen, setScreen] = useState('gallery');
 	const [primaryRoleName, setPrimaryRoleName] = useState(null);
 	const [galleryTarget, setGalleryTarget] = useState(null);
@@ -140,7 +141,6 @@ function AppContent() {
 		if (IS_MOBILE || initializing) return;
 		if (!isAuthenticated) {
 			setJournal(false);
-			setTheme('light');
 			setUserName(null);
 			setStripVisible(true);
 			setPublishRequested(false);
@@ -176,7 +176,6 @@ function AppContent() {
 				const prefs = readPreferences(me.userName);
 				setUserName(me.userName || '');
 				setJournal(prefs.journal);
-				setTheme(prefs.theme);
 				setStripVisible(prefs.stripVisible);
 				setPrimaryRoleName(me.primaryRoleName);
 				// The signed-in user's own desktop presentation (18/10/2026).
@@ -236,14 +235,27 @@ function AppContent() {
 		setHomeVisit((visit) => visit + 1);
 	}
 
+	function openScreen(id) {
+		setSidebarOpen(false);
+		setScreen(id);
+	}
+
+	// Applied at once, then saved to the account; put back if saving fails.
+	function switchMode() {
+		const previous = presentation;
+		const next = modePresentation(!journalDark);
+		applyPresentation(next);
+		meApi.update({ presentation: next }).catch(() => applyPresentation(previous));
+	}
+
 	const navigation = {
 		active: screen,
-		onGallery: () => setScreen('gallery'),
-		onSearch: () => setScreen('search'),
-		onWorld: () => setScreen('world'),
-		onAdmin: canSeeAdminTab ? () => setScreen('admin') : undefined,
+		onGallery: () => openScreen('gallery'),
+		onSearch: () => openScreen('search'),
+		onWorld: () => openScreen('world'),
+		onAdmin: canSeeAdminTab ? () => openScreen('admin') : undefined,
 	};
-	const settings = <JournalSettings dark={journalDark} theme={theme} onThemeChange={setTheme}
+	const settings = <JournalSettings dark={journalDark} onSwitchMode={switchMode}
 		onClassic={() => { setJournal(false); setScreen('gallery'); }} />;
 	const account = (
 		<div className="nav-account">
@@ -255,9 +267,9 @@ function AppContent() {
 	);
 
 	return (
-		<div className={`app-shell app-shell-with-footer${journal ? ' journal-shell' : ''}${journal && journalDark ? ' journal-dark' : ''}${journal && theme === 'account' ? ' journal-account' : ''}`}>
+		<div className={`app-shell app-shell-with-footer${journal ? ' journal-shell' : ''}${journal && journalDark ? ' journal-dark' : ''}${journal && sidebarOpen ? ' journal-side-open' : ''}`}>
 			{journal ? (
-				<JournalHeader account={account} onHome={home} query={searchText} onQuery={setSearchText}
+				<JournalHeader account={account} sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} onHome={home} query={searchText} onQuery={setSearchText}
 					onSearch={(text) => { setSearchText(text); setScreen('search'); }}
 					onPublish={() => { setScreen('gallery'); setPublishRequested(true); }} />
 			) : (
@@ -274,6 +286,7 @@ function AppContent() {
 					{account}
 				</nav>
 			)}
+			{journal && sidebarOpen && <button type="button" className="journal-scrim" aria-label={t('common.close')} onClick={() => setSidebarOpen(false)} />}
 			<div className="app-screen">
 				{screen === 'gallery' && (
 					<GalleryScreen

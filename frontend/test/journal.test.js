@@ -93,18 +93,16 @@ test('desktop and mobile preferences survive sign-out and stay separate per acco
 		getItem: key => values.get(key),
 		setItem: (key, value) => values.set(key, value),
 	} });
-	const defaults = { journal: false, theme: 'light', stripVisible: true };
-	const prefs = { journal: true, theme: 'dark', stripVisible: false };
+	const defaults = { journal: false, stripVisible: true };
+	const prefs = { journal: true, stripVisible: false };
 	rememberPreferences('alice', prefs);
 	rememberPreferences(null, defaults);
 	assert.deepEqual(readPreferences('bob'), defaults);
 	assert.deepEqual(readPreferences('alice'), prefs);
-	rememberPreferences('alice', { ...prefs, theme: 'account' });
 	assert.deepEqual(readPreferences('alice', 'mobile'), defaults);
 	rememberPreferences('alice', prefs, 'mobile');
 	assert.deepEqual(readPreferences('alice', 'mobile'), prefs);
 	assert.deepEqual(readPreferences('bob', 'mobile'), defaults);
-	assert.equal(readPreferences('alice').theme, 'account');
 	Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('Storage disabled'); } });
 	assert.doesNotThrow(() => rememberPreferences('alice', prefs));
 	assert.deepEqual(readPreferences('alice'), defaults);
@@ -273,6 +271,7 @@ test('both mobile menus respect the capture setting and offer a way to switch vi
 		const menu = props => renderToStaticMarkup(createElement(MobileMenuPanel, { journal, ...props }));
 		const basic = menu({});
 		assert.ok(basic.includes(i18n.t(journal ? 'journal.classic' : 'journal.preview')));
+		assert.equal(basic.includes(i18n.t('mobile.go')), !journal);
 		const capture = menu({ onCamera() {}, onFilm() {} });
 		for (const action of ['mobile.camera', 'mobile.film']) {
 			assert.ok(!basic.includes(i18n.t(action)));
@@ -359,28 +358,43 @@ test('mobile transfer distinguishes batch position from file progress and stops 
 		progress: { done, total: 3, fraction: 0.25 }, file: { name: 'photo.jpg' },
 	}));
 	assert.match(render(1), /photo.jpg.*max="3" value="1.25".*25 %.*<button/);
-	assert.doesNotMatch(render(2), /<button/);
+	assert.ok(render(1).includes(i18n.t('mobile.stopAfter')));
+	assert.ok(!render(2).includes(i18n.t('mobile.stopAfter')));
 });
 
-test('mobile favorites store only ids per user and never write without a signed-in user', async t => {
-	const { readFavorites, saveFavorites, localDate, mobilePhoto } = await vite.ssrLoadModule('/src/mobile/mobileCollections.js');
-	const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-	t.after(() => {
-		if (original) Object.defineProperty(globalThis, 'localStorage', original);
-		else delete globalThis.localStorage;
-	});
-	const values = new Map();
-	Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
-		getItem: key => values.get(key),
-		setItem: (key, value) => values.set(key, value),
-	} });
-	assert.equal(saveFavorites(null, new Set([99])), false);
-	assert.ok(saveFavorites('alice', new Set([7, 42])));
-	assert.deepEqual([...values.values()], ['[7,42]']);
-	assert.deepEqual([...readFavorites('alice')], [7, 42]);
-	assert.equal(readFavorites('bob').size, 0);
+test('an upload can be cancelled, even a single file, until the server has it all', async () => {
+	const { MobileTransfer } = await vite.ssrLoadModule('/src/mobile/MobileUploadQueue.jsx');
+	const cancel = props => renderToStaticMarkup(createElement(MobileTransfer, { file: { name: 'sea.jpg' }, ...props }))
+		.match(/<button[^>]*>[^<]*<\/button>/g).at(-1);
+	assert.equal(cancel({ progress: { done: 0, total: 1, fraction: 0.4 } }), `<button type="button">${i18n.t('common.cancel')}</button>`);
+	assert.match(cancel({ progress: { done: 0, total: 1, fraction: 1 } }), /disabled/);
+	assert.doesNotMatch(cancel({ progress: { done: 0, total: 1 }, compressing: { fraction: 1 } }), /disabled/);
+});
+
+test('mobile dates are local and videos use their stored thumbnail', async () => {
+	const { localDate, mobilePhoto } = await vite.ssrLoadModule('/src/mobile/mobileCollections.js');
 	assert.equal(localDate(new Date(2024, 1, 29, 0, 5)), '2024-02-29');
 	assert.equal(mobilePhoto({ id: 8, mediaType: 'VIDEO' }).gridUrl, '/api/images/8/thumbnail');
+});
+
+test('light and dark follow the account presentation', async () => {
+	const { isDarkPresentation, modePresentation, PRESENTATIONS } = await vite.ssrLoadModule('/src/presentation.js');
+	assert.deepEqual(PRESENTATIONS.filter(id => !isDarkPresentation(id)), ['bright', 'titanium', 'old-rose', 'lagoon']);
+	assert.equal(isDarkPresentation(undefined), true);
+	for (const dark of [true, false]) assert.equal(isDarkPresentation(modePresentation(dark)), dark);
+});
+
+test('the mobile path shows every level and links to the ones above', async () => {
+	const { PhonePath } = await vite.ssrLoadModule('/src/mobile/MobileLibrary.jsx');
+	const html = renderToStaticMarkup(createElement(PhonePath, { path: '2026/07/Sea' }));
+	assert.match(html, /phone-up.*Home<\/button>.*2026<\/button>.*July<\/button>.*aria-current="page">Sea/);
+});
+
+test('favorites can be shared from the preview only', async () => {
+	const { MobileSharePopup } = await vite.ssrLoadModule('/src/mobile/MobileSharePopup.jsx');
+	const popup = props => renderToStaticMarkup(createElement(MobileSharePopup, { open: true, ...props }));
+	assert.ok(!popup({}).includes(i18n.t('mobile.shareFavorites')));
+	assert.ok(popup({ onShareFavorites() {} }).includes(i18n.t('mobile.shareFavorites')));
 });
 
 test('the mobile gallery window stays bounded from the first to the last row', async () => {

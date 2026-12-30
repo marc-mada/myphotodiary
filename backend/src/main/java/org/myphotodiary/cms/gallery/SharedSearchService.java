@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -61,14 +62,19 @@ public class SharedSearchService {
 	private final SharedSearchRepository sharedSearchRepository;
 	private final ShareTokenService tokenService;
 	private final AppSettingsService appSettingsService;
+	private final FavoriteRepository favoriteRepository;
+	private final GalleryAuthorizationService authorizationService;
 
 	public SharedSearchService(GalleryService galleryService, ImageRepository imageRepository, SharedSearchRepository sharedSearchRepository,
-			ShareTokenService tokenService, AppSettingsService appSettingsService) {
+			ShareTokenService tokenService, AppSettingsService appSettingsService, FavoriteRepository favoriteRepository,
+			GalleryAuthorizationService authorizationService) {
 		this.galleryService = galleryService;
 		this.imageRepository = imageRepository;
 		this.sharedSearchRepository = sharedSearchRepository;
 		this.tokenService = tokenService;
 		this.appSettingsService = appSettingsService;
+		this.favoriteRepository = favoriteRepository;
+		this.authorizationService = authorizationService;
 	}
 
 	@Transactional
@@ -111,6 +117,43 @@ public class SharedSearchService {
 				.toList();
 		if (shareable.isEmpty()) {
 			throw new IllegalArgumentException("This sequence has no starred picture to share");
+		}
+		return freeze(authentication, shareable);
+	}
+
+	/**
+	 * Shares the caller's own favorites (30/12/2026, explicit ask) - the ones
+	 * of a given sequence in its display order, or all of them, most recently
+	 * added first. The list comes from the server's own table, never from the
+	 * browser, and pictures the caller can no longer read are left out. Frozen
+	 * like the two others: hearts changed later don't alter the link.
+	 */
+	@Transactional
+	public SearchShareResponse shareFavorites(Authentication authentication, Long directoryId) {
+		boolean videoSharing = appSettingsService.isVideoSharingAllowed();
+		List<Long> favorites = favoriteRepository.findImageIds(authentication.getName());
+		List<Long> shareable;
+		if (directoryId != null) {
+			Set<Long> hearts = Set.copyOf(favorites);
+			shareable = galleryService.listImages(authentication, directoryId).stream()
+					.filter(img -> hearts.contains(img.id()))
+					.filter(img -> videoSharing || !MediaType.VIDEO.name().equals(img.mediaType()))
+					.map(ImageResponse::id)
+					.toList();
+		} else {
+			// null: a global admin, who reads every group.
+			Set<String> groups = authorizationService.readableGroupNames(authentication);
+			Map<Long, Image> byId = imageRepository.findAllById(favorites).stream().collect(Collectors.toMap(Image::getId, Function.identity()));
+			shareable = favorites.stream()
+					.map(byId::get)
+					.filter(Objects::nonNull)
+					.filter(img -> groups == null || groups.contains(img.getDirectory().getGroup().getGroupName()))
+					.filter(img -> videoSharing || img.getMediaType() != MediaType.VIDEO)
+					.map(Image::getId)
+					.toList();
+		}
+		if (shareable.isEmpty()) {
+			throw new IllegalArgumentException("There is no favorite picture to share");
 		}
 		return freeze(authentication, shareable);
 	}

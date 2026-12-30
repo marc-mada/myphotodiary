@@ -49,7 +49,7 @@
     "retry": "Erneut versuchen"
   },
   "journal": {
-    "accountTheme": "Mein Design verwenden",
+    "menu": "Menü",
     "missingThumbnail": "Vorschau nicht verfügbar",
     "home": "Startseite",
     "filterTags": "Tags filtern",
@@ -318,10 +318,9 @@
   "mobile": {
     "favorites": "Favoriten",
     "memories": "An diesem Tag",
-    "personal": "Persönliche Favoriten auf diesem Gerät",
+    "personal": "Ihre persönlichen Favoriten, nur für Sie sichtbar",
     "noFavorites": "Tippe auf das Herz eines Fotos, um es hier zu sehen.",
     "noMemories": "Keine Erinnerungen an diesem Tag in früheren Jahren.",
-    "temporaryFavorites": "Favoriten sind vorübergehend. Lokaler Speicher ist nicht verfügbar.",
     "install": "Zum Startbildschirm",
     "installed": "Die App ist bereits installiert.",
     "https": "Diese Adresse nutzt HTTP. Für die vollständige Installation ist HTTPS erforderlich. Eine Verknüpfung ist eventuell verfügbar.",
@@ -346,6 +345,8 @@
     "shareCurrentImage": "Aktuelles Bild teilen",
     "shareCurrentSequence": "Aktuelle Sequenz teilen",
     "shareStarredImages": "Bilder mit Sternen teilen",
+    "shareFavorites": "Favoriten teilen",
+    "seeSequence": "Zur Sequenz",
     "rateImage": "Dieses Bild bewerten",
     "noStar": "Kein Stern",
     "home": "Start",

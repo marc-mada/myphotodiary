@@ -54,6 +54,11 @@ export const shareApi = {
 	// result, same response and same /share/search/ public link.
 	shareStarred: (directoryId) => apiFetch(`/api/directories/${directoryId}/starred-share`, { method: 'POST' }),
 
+	// The caller's own favorites (30/12/2026) - those of one sequence, or all
+	// of them with a null directoryId. Same response and link as above.
+	shareFavorites: (directoryId) =>
+		apiFetch(`/api/me/favorites/share${directoryId == null ? '' : `?directoryId=${directoryId}`}`, { method: 'POST' }),
+
 	getPublicSearchShare: (sharedSearchId, token) => publicFetch(`/api/public/search-shares/${sharedSearchId}?token=${encodeURIComponent(token)}`),
 };
 

@@ -44,8 +44,12 @@ import { MobileIcon } from './MobileIcon';
  * Third button (20/11/2026, explicit ask): share the starred pictures of
  * the current sequence (at least one star) - only offered while browsing a
  * sequence, not a search result.
+ *
+ * Fourth button (30/12/2026, explicit ask, Gallery 3.0 only - the classic
+ * mobile view has no hearts): share the user's own favorites, those of the
+ * current sequence or, from the Favorites screen, all of them.
  */
-export function MobileSharePopup({ open, onClose, onShareImage, onShareSequence, onShareStarred, canShareImage, canShareSequence, canShareStarred, busy, error, status, sequenceLabel }) {
+export function MobileSharePopup({ open, onClose, onShareImage, onShareSequence, onShareStarred, onShareFavorites, canShareFavorites, canShareImage, canShareSequence, canShareStarred, busy, error, status, sequenceLabel }) {
 	const { t } = useTranslation();
 	if (!open) return null;
 
@@ -67,6 +71,11 @@ export function MobileSharePopup({ open, onClose, onShareImage, onShareSequence,
 				{onShareStarred && (
 					<button type="button" onClick={onShareStarred} disabled={!canShareStarred || busy}>
 						<MobileIcon name="share" /> {t('mobile.shareStarredImages')}
+					</button>
+				)}
+				{onShareFavorites && (
+					<button type="button" onClick={onShareFavorites} disabled={!canShareFavorites || busy}>
+						<MobileIcon name="share" /> {t('mobile.shareFavorites')}
 					</button>
 				)}
 			</div>

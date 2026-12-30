@@ -46,8 +46,28 @@ export function gridWindow(count, columns, step, top, height) {
 	};
 }
 
+// Second row of the top bar: the arrow goes up, the names show the complete
+// path and lead straight to any folder above.
+export function PhonePath({ path, onBack, onNavigate }) {
+	const { t, i18n } = useTranslation();
+	const parts = path ? path.split('/') : [];
+	const paths = ['', ...parts.map((_, i) => parts.slice(0, i + 1).join('/'))];
+	return (
+		<nav className="phone-path" aria-label={t('nav.gallery')}>
+			<button type="button" className="phone-up" aria-label={t('mobile.back')} onClick={onBack}><JournalIcon name="back" /></button>
+			<div key={path} ref={node => { if (node) node.scrollLeft = node.scrollWidth; }}>
+				{paths.map(value => {
+					const label = value ? folderLabel(value, i18n.language) : t('journal.home');
+					return value === path ? <strong key={value} aria-current="page">{label}</strong>
+						: <button key={value} type="button" onClick={() => onNavigate(value)}>{label}</button>;
+				})}
+			</div>
+		</nav>
+	);
+}
+
 export function MobileLibrary({ path, nodes, directory, images, currentId, search, loading, scroll,
-	collection, onCollection, favorites, onFavorite, onBack, onFolder, onOpen, onRate, onShare, onMosaic, onEdit }) {
+	collection, onCollection, favorites, onFavorite, onBack, onFolder, onOpen, onRate, onShare, onEdit }) {
 	const { t, i18n } = useTranslation();
 	const main = useRef(null);
 	const grid = useRef(null);
@@ -56,27 +76,47 @@ export function MobileLibrary({ path, nodes, directory, images, currentId, searc
 		const container = main.current;
 		if (!container) return;
 		const node = grid.current;
+		let columns, step;
+		function sizeCells() {
+			const style = getComputedStyle(node);
+			const gap = parseFloat(style.columnGap);
+			columns = style.gridTemplateColumns.split(' ').length;
+			step = (node.clientWidth + gap) / columns;
+			return gap;
+		}
+		// Back where the list was left, unless the viewer has moved on to a
+		// picture that isn't visible from there: then show that one.
+		function restore() {
+			container.scrollTop = scroll.current.top;
+			if (!scroll.current.reveal) return;
+			const index = images.findIndex(image => image.id === currentId);
+			if (node && index >= 0) {
+				const row = node.getBoundingClientRect().top - container.getBoundingClientRect().top
+					+ container.scrollTop + Math.floor(index / columns) * step;
+				if (row < container.scrollTop || row + step > container.scrollTop + container.clientHeight) {
+					container.scrollTop = row - (container.clientHeight - step) / 2;
+				}
+			}
+			scroll.current = { top: container.scrollTop };
+		}
 		if (!node || images.length <= 120) {
 			setRange({ start: 0, end: 120 });
-			container.scrollTop = scroll.current.top;
+			if (node) sizeCells();
+			restore();
 			return;
 		}
-		let columns, step;
 		function measure() {
 			const top = container.getBoundingClientRect().top - node.getBoundingClientRect().top;
 			const next = gridWindow(images.length, columns, step, top, container.clientHeight);
 			setRange(old => old.start === next.start && old.end === next.end && old.paddingTop === next.paddingTop
 				&& old.paddingBottom === next.paddingBottom ? old : next);
 		}
-		function layout(restore) {
-			const style = getComputedStyle(node);
-			const gap = parseFloat(style.columnGap);
-			columns = style.gridTemplateColumns.split(' ').length;
-			step = (node.clientWidth + gap) / columns;
+		function layout(first) {
+			const gap = sizeCells();
 			// Establish the full scroll height before restoring a deep position.
-			if (restore) {
+			if (first) {
 				node.style.minHeight = (Math.ceil(images.length / columns) * step - gap) + 'px';
-				container.scrollTop = scroll.current.top;
+				restore();
 			}
 			measure();
 			node.style.minHeight = '';
@@ -89,15 +129,11 @@ export function MobileLibrary({ path, nodes, directory, images, currentId, searc
 	}, [loading, scroll, images.length]);
 	const label = (value) => folderLabel(value, i18n.language);
 	const title = collection ? t('mobile.' + collection.type) : search ? t('nav.search') : path ? label(path) : t('nav.gallery');
-	const parent = path.split('/').slice(0, -1).join('/');
 	if (loading) return <p className="phone-empty" role="status">{t('common.loading')}</p>;
 	return (
 		<main ref={main} className="phone-collection" onScroll={event => { scroll.current.top = event.currentTarget.scrollTop; }}>
 			{collection && <button type="button" className="phone-parent" onClick={onBack}>
 				<JournalIcon name="back" />{t('nav.gallery')}
-			</button>}
-			{path && !search && <button type="button" className="phone-parent" onClick={onBack}>
-				<JournalIcon name="back" />{parent ? label(parent) : t('journal.home')}
 			</button>}
 			<div className="phone-title">
 				<h1>{title}</h1>
@@ -116,7 +152,6 @@ export function MobileLibrary({ path, nodes, directory, images, currentId, searc
 				<>
 					<div className="phone-photo-title">
 						<h2>{t('journal.count', { count: images.length })}</h2>
-						<button type="button" onClick={onMosaic}><JournalIcon name="strip" />{t('journal.grid')}</button>
 					</div>
 					<div ref={grid} className="phone-photos" style={{ paddingTop: range.paddingTop, paddingBottom: range.paddingBottom }}>
 						{images.slice(range.start, range.end).map(image => (

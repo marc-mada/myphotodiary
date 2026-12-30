@@ -113,7 +113,7 @@ function oneAtATime(task) {
  * `{ tooLarge }` when it can't fit the size limit even compressed, or to
  * null when the original should be uploaded. Never throws.
  */
-export async function maybeCompressVideo(file, speedBudget, onProgress = () => {}) {
+export async function maybeCompressVideo(file, speedBudget, onProgress = () => {}, signal) {
 	if (typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined') {
 		log(file, speedBudget, 'sent as is (no WebCodecs in this browser)');
 		return null;
@@ -132,6 +132,7 @@ export async function maybeCompressVideo(file, speedBudget, onProgress = () => {
 		return null;
 	}
 	return oneAtATime(async () => {
+		if (signal?.aborted) return null;
 		let wakeLock = null;
 		try {
 			wakeLock = await navigator.wakeLock?.request('screen');
@@ -139,7 +140,7 @@ export async function maybeCompressVideo(file, speedBudget, onProgress = () => {
 			// Not allowed here (no user gesture, battery saver...) - not needed to work.
 		}
 		try {
-			return await compress(file, budget, overLimit ? maxVideoSizeBytes : null, onProgress);
+			return await compress(file, budget, overLimit ? maxVideoSizeBytes : null, onProgress, signal);
 		} catch (err) {
 			log(file, budget, `sent as is (compression failed: ${err?.message ?? err})`);
 			return null;
@@ -150,7 +151,7 @@ export async function maybeCompressVideo(file, speedBudget, onProgress = () => {
 	});
 }
 
-async function compress(file, budget, sizeLimit, onProgress) {
+async function compress(file, budget, sizeLimit, onProgress, signal) {
 	const overLimit = sizeLimit != null;
 	const mb = await import('mediabunny');
 	const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
@@ -222,7 +223,15 @@ async function compress(file, budget, sizeLimit, onProgress) {
 	onProgress(0);
 	conversion.onProgress = (p) => onProgress(p);
 	const started = performance.now();
-	await conversion.execute();
+	// Cancelling makes execute() reject, which the caller reports as "no copy".
+	const cancel = () => conversion.cancel();
+	signal?.addEventListener('abort', cancel);
+	try {
+		if (signal?.aborted) return null;
+		await conversion.execute();
+	} finally {
+		signal?.removeEventListener('abort', cancel);
+	}
 
 	const buffer = output.target.buffer;
 	if (buffer.byteLength >= file.size) return skip(file, budget, `result not smaller (${mbText(buffer.byteLength)})`);

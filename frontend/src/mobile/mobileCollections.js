@@ -20,39 +20,18 @@ export function localDate(date = new Date()) {
 	return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 }
 
-export function readFavorites(user) {
-	if (!user) return new Set();
-	try {
-		const ids = JSON.parse(localStorage.getItem('mpd-hearts:' + user) || '[]');
-		return new Set(ids.filter(id => Number.isSafeInteger(id) && id > 0));
-	} catch {
-		return new Set();
-	}
-}
-
-export function saveFavorites(user, ids) {
-	if (!user) return false;
-	try {
-		localStorage.setItem('mpd-hearts:' + user, JSON.stringify([...ids]));
-		return true;
-	} catch {
-		return false;
-	}
-}
-
 export function mobilePhoto(item) {
 	const base = '/api/images/' + item.id;
 	return { ...item, thumbnailUrl: base + '/thumbnail', gridUrl: base + (item.mediaType === 'VIDEO' ? '/thumbnail' : '/grid'), webUrl: base + '/web' };
 }
 
-export async function collectionPhotos(type, favorites, date) {
+export async function collectionPhotos(type, favoriteIds, date) {
 	if (type === 'memories') {
 		return (await apiFetch('/api/mobile/memories?date=' + date)).map(mobilePhoto);
 	}
-	const ids = [...favorites].reverse();
 	const photos = [];
-	for (let i = 0; i < ids.length; i += 200) {
-		const batch = await apiFetch('/api/mobile/selection?ids=' + ids.slice(i, i + 200).join(','));
+	for (let i = 0; i < favoriteIds.length; i += 200) {
+		const batch = await apiFetch('/api/mobile/selection?ids=' + favoriteIds.slice(i, i + 200).join(','));
 		photos.push(...batch.map(mobilePhoto));
 	}
 	return photos;

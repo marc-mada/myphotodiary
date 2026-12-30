@@ -26,6 +26,7 @@ const shapes = {
 	map: 'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
 	moon: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
 	sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+	menu: 'M4 6h16M4 12h16M4 18h16',
 	back: 'M4 12h16M10 6l-6 6 6 6',
 	edit: 'M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4',
 	strip: 'M3 4h18v16H3z M15 4v16m0-11h6m-6 6h6',
@@ -54,10 +55,13 @@ export function JournalBrand({ onHome }) {
 	);
 }
 
-export function JournalHeader({ account, onHome, onSearch, onPublish, query, onQuery }) {
+export function JournalHeader({ account, onHome, onSearch, onPublish, query, onQuery, sidebarOpen, onToggleSidebar }) {
 	const { t } = useTranslation();
 	return (
 		<header className="journal-header">
+			<button type="button" className="journal-menu" aria-label={t('journal.menu')} aria-expanded={!!sidebarOpen} onClick={onToggleSidebar}>
+				<JournalIcon name="menu" />
+			</button>
 			<JournalBrand onHome={onHome} />
 			<form role="search" onSubmit={(event) => {
 				event.preventDefault();
@@ -95,16 +99,12 @@ export function JournalNav({ active = 'gallery', onGallery, onSearch, onAdmin, o
 	);
 }
 
-export function JournalSettings({ dark, theme, onThemeChange, onClassic }) {
+export function JournalSettings({ dark, onSwitchMode, onClassic }) {
 	const { t } = useTranslation();
 	return (
 		<div className="journal-settings">
-			<button type="button" onClick={() => onThemeChange(dark ? 'light' : 'dark')}>
+			<button type="button" onClick={onSwitchMode}>
 				<JournalIcon name={dark ? 'sun' : 'moon'} />{t(dark ? 'journal.light' : 'journal.dark')}
-			</button>
-			<button type="button" aria-pressed={theme === 'account'}
-				onClick={() => onThemeChange(theme === 'account' ? (dark ? 'dark' : 'light') : 'account')}>
-				<JournalIcon name="admin" />{t('journal.accountTheme')}
 			</button>
 			<button type="button" onClick={onClassic}>
 				<JournalIcon name="back" />{t('journal.classic')}

@@ -122,7 +122,7 @@ export function UserTable({ isAdmin, journal }) {
 	if (!isAdmin) {
 		return (
 			<div className="user-admin">
-				<ConfigPanel selfOnly />
+				<ConfigPanel selfOnly journal={journal} />
 			</div>
 		);
 	}
@@ -177,7 +177,7 @@ export function UserTable({ isAdmin, journal }) {
 				</div>
 			)}
 
-			{activeTab === 'configure' && <ConfigPanel />}
+			{activeTab === 'configure' && <ConfigPanel journal={journal} />}
 			{activeTab === 'index' && <IndexManagementPanel />}
 			{activeTab === 'tags' && <AttributeAdmin />}
 			{activeTab === 'backup' && <BackupPanel />}

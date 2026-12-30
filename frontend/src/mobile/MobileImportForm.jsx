@@ -118,6 +118,7 @@ export function MobileImportForm({ journal, capture, accept = 'image/*,video/*',
 	const [subDirName, setSubDirName] = useState('');
 	const [selectedFiles, setSelectedFiles] = useState(initialFiles ?? []);
 	const stopRequested = useRef(false);
+	const currentUpload = useRef(null);
 	const [paused, setPaused] = useState(false);
 	const [uploading, setUploading] = useState(false);
 	const [progress, setProgress] = useState(null); // { done, total }
@@ -162,7 +163,7 @@ export function MobileImportForm({ journal, capture, accept = 'image/*,video/*',
 		// ../upload/adaptiveUpload.js) - XMLHttpRequest under the hood rather
 		// than the fetch this used before, since fetch reports no upload
 		// progress for the link meter to read.
-		const { status, responseText } = await adaptiveUpload({
+		const upload = adaptiveUpload({
 			file,
 			url: `/api/import?${params.toString()}`,
 			headers: getCsrfHeader(),
@@ -170,7 +171,9 @@ export function MobileImportForm({ journal, capture, accept = 'image/*,video/*',
 				if (total > 0) setProgress(p => p && ({ ...p, fraction: Math.min(1, loaded / total) }));
 			} : undefined,
 			onCompressProgress: (fraction) => setCompressing(fraction == null ? null : { name: file.name, fraction }),
-		}).promise;
+		});
+		currentUpload.current = upload;
+		const { status, responseText } = await upload.promise;
 		let body = null;
 		try {
 			body = responseText ? JSON.parse(responseText) : null;
@@ -219,6 +222,12 @@ export function MobileImportForm({ journal, capture, accept = 'image/*,video/*',
 			try {
 				lastResult = await uploadOne(file);
 			} catch (err) {
+				// "Cancel" on the transfer dialog: this file and the next ones stay selected.
+				if (err.name === 'AbortError') {
+					failed.push(...selectedFiles.slice(i).map((f) => ({ file: f, message: null })));
+					setPaused(true);
+					break;
+				}
 				if (err.status === 403) {
 					reportError(err);
 					failed.push(...selectedFiles.slice(i).map((f) => ({ file: f, message: null })));
@@ -302,7 +311,7 @@ export function MobileImportForm({ journal, capture, accept = 'image/*,video/*',
 					</button>
 				</footer>
 				{uploading && progress && <MobileTransfer progress={progress} file={selectedFiles[progress.done]} compressing={compressing}
-					onStop={() => { stopRequested.current = true; }} />}
+					onStop={() => { stopRequested.current = true; }} onCancel={() => currentUpload.current?.abort()} />}
 			</div>
 		);
 	}

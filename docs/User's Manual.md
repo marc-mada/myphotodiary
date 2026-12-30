@@ -24,7 +24,8 @@ itself, see the [Installation Guide](Installation%20Guide.md).
 12. [Mobile: Searching](#12-mobile-searching)
 13. [Account Settings](#13-account-settings)
 14. [Tips](#14-tips)
-15. [Glossary](#15-glossary)
+15. [Gallery 3.0 (preview)](#15-gallery-30-preview)
+16. [Glossary](#16-glossary)
 
 ---
 
@@ -1354,7 +1355,75 @@ reachable by any signed-in role, not just Admin.
 > the end of the URL — it's remembered after that, on that phone, until
 > you do the same thing again with a different code.
 
-## 15. Glossary
+## 15. Gallery 3.0 (preview)
+
+Gallery 3.0 is a redesigned interface you can try at any time. It shows
+the same pictures, comments, tags and rights as the classic interface
+described in the rest of this manual, and you can go back whenever you
+want.
+
+- **Desktop** — **Try Gallery 3.0**, in the left column of the Gallery;
+  **Classic gallery**, at the bottom of the left column, goes back.
+- **Mobile** — **Menu → Try Gallery 3.0**, then **Menu → Classic
+  gallery**.
+
+The choice is remembered on that device, for your account.
+
+### 15.1 What both have in common
+
+- **Folder tiles** — years, months and sequences are shown as tiles,
+  each with one of its pictures as a cover (the best-rated one first).
+- **Photo map** (**Map**) — every picture with a GPS position, grouped by
+  place. A picture without one is placed at its sequence's position
+  (§7). Filter by year, month and event; click or tap a group to see its
+  pictures, then a picture to open it.
+- **Light and dark mode** — the sun/moon button (desktop: bottom of the
+  left column; mobile: top right). The choice is saved in your account
+  and used on all your devices. It is the same setting as the
+  **Presentation** in Admin → Configure (§8.2): light saves *Bright
+  Gallery*, dark saves *Dark Gallery*. With another presentation, Gallery
+  3.0 uses whichever of the two modes is closest.
+
+### 15.2 Desktop
+
+Selecting a sequence opens it as a **mosaic**; click a picture to open
+the **viewer**, and use the button at the top right to switch between the
+two. The button next to it hides or shows the filmstrip. Comments and tags are
+shown under the picture, with **Edit sequence** and **Edit details**
+beside them.
+
+In a narrow window, the left column is folded away: open it with the
+menu button at the top left.
+
+### 15.3 Mobile
+
+- **Tabs** at the bottom: Gallery, Search, Map and Publish.
+- **Path** — the top bar shows the complete path of where you are. Tap a
+  name to go straight to that folder, or the arrow to go up (from a
+  picture, back to its gallery).
+- **Viewer** — swipe, pinch to zoom, and double-tap to hide the bars, as
+  in §10.1. **Pinching in** at normal size goes back to the gallery, on
+  the picture you were looking at. The numbered button hides or shows the
+  filmstrip.
+- **See the sequence** — shown while you look at a search result, a
+  favorite or a memory: opens the sequence that picture belongs to.
+- **Favorites** — tap the heart on a picture. Your favorites are personal
+  (nobody else sees them), stored in your account, and gathered under
+  **Favorites** on the Gallery's first page.
+- **On this day** — pictures taken on today's date in previous years.
+- **Share favorites** — a fourth choice in the Share popup (§9.4): your
+  favorites of the current sequence or, from the Favorites page, all of
+  them. Like a shared search result, the link shows the list as it was
+  when you shared it, for 30 days, up to the maximum set in Admin →
+  Configure.
+- **Publish** — the files you picked are shown first, and you can remove
+  some of them. During the upload, **Cancel** stops right away, even in the
+  middle of a file; **Stop after this file** finishes the current one
+  first. Whatever wasn't sent stays selected. Once a file is completely
+  sent, the server is already storing it and it can no longer be
+  cancelled.
+
+## 16. Glossary
 
 - **Sequence** — a directory in the `year / month / sequence` tree that
   actually holds pictures and videos; what you browse, comment on, tag,

@@ -25,9 +25,10 @@ import { copyTextToClipboard } from '../clipboard';
 import { JournalBrand, JournalIcon } from '../gallery/JournalNav';
 import { WorldMap } from '../gallery/WorldMap';
 import { readPreferences, rememberPreferences } from '../gallery/journalSession';
+import { isDarkPresentation, modePresentation } from '../presentation';
 import { MobileInstall } from './MobileInstall';
-import { collectionPhotos, localDate, mobilePhoto, readFavorites, saveFavorites } from './mobileCollections';
-import { MobileLibrary, MobileTabs } from './MobileLibrary';
+import { collectionPhotos, localDate, mobilePhoto } from './mobileCollections';
+import { MobileLibrary, MobileTabs, PhonePath } from './MobileLibrary';
 import './mobileJournal.css';
 import { MobileIcon } from './MobileIcon';
 import { MobileImageViewer } from './MobileImageViewer';
@@ -103,15 +104,24 @@ export function MobileApp() {
 		setDisplay(next);
 		rememberPreferences(account.userName, next, 'mobile');
 	}
+	// Light/dark is the account's own presentation, shared with the desktop
+	// (30/12/2026). Applied at once, put back if saving fails.
+	const dark = isDarkPresentation(account.presentation);
+	function switchMode() {
+		const previous = account.presentation;
+		const presentation = modePresentation(!dark);
+		setAccount((current) => ({ ...current, presentation }));
+		meApi.update({ presentation }).catch(() => setAccount((current) => ({ ...current, presentation: previous })));
+	}
 	return (
-		<div className={display.journal ? `mobile-v3 journal-shell${display.theme === 'dark' ? ' journal-dark' : ''}` : undefined}>
-			<MobileSession user={account.userName} onlineCapture={!!account.onlineCapture} journal={display.journal}
-				stripVisible={display.stripVisible} dark={display.theme === 'dark'} change={change} />
+		<div className={display.journal ? `mobile-v3 journal-shell${dark ? ' journal-dark' : ''}` : undefined}>
+			<MobileSession onlineCapture={!!account.onlineCapture} journal={display.journal}
+				stripVisible={display.stripVisible} dark={dark} onSwitchMode={switchMode} change={change} />
 		</div>
 	);
 }
 
-function MobileSession({ user, onlineCapture, journal, dark, stripVisible, change }) {
+function MobileSession({ onlineCapture, journal, dark, onSwitchMode, stripVisible, change }) {
 	const { t } = useTranslation();
 	// Whether share links may include videos (app-wide setting, 14/10/2026).
 	const [videoSharingAllowed, setVideoSharingAllowed] = useState(false);
@@ -142,7 +152,7 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 	// `browsedDirectory` (from ordinary navigation) already knows its own
 	// directory directly and doesn't need that resolution.
 	const [installOpen, setInstallOpen] = useState(false);
-	const [favorites, setFavorites] = useState(() => readFavorites(user));
+	const [favorites, setFavorites] = useState(() => new Set());
 	const [collection, setCollection] = useState(null);
 	const [searchActive, setSearchActive] = useState(false);
 	// The criteria of the search currently being browsed - what "Share
@@ -427,13 +437,38 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 		navigateTo(importResponse.directory.path, { path: importResponse.directory.path, indexed: true, imageCount: 1 });
 	}
 
-	function toggleFavorite(id) {
-		const next = new Set(favorites);
-		if (next.has(id)) next.delete(id);
-		else next.add(id);
-		setFavorites(next);
-		if (!saveFavorites(user, next)) setError(t('mobile.temporaryFavorites'));
-		if (collection?.type === 'favorites' && !next.has(id)) {
+	// Hearts live in the account (30/12/2026): the same on every device.
+	async function loadFavorites() {
+		const ids = await meApi.favorites();
+		setFavorites(new Set(ids));
+		return ids;
+	}
+
+	useEffect(() => {
+		if (journal) loadFavorites().catch(reportError);
+	}, [journal]);
+
+	function markFavorite(id, favorite) {
+		setFavorites((prev) => {
+			const next = new Set(prev);
+			if (favorite) next.add(id);
+			else next.delete(id);
+			return next;
+		});
+	}
+
+	async function toggleFavorite(id) {
+		const favorite = !favorites.has(id);
+		setError(null);
+		markFavorite(id, favorite);
+		try {
+			await meApi.setFavorite(id, favorite);
+		} catch (err) {
+			markFavorite(id, !favorite);
+			reportError(err);
+			return;
+		}
+		if (collection?.type === 'favorites' && !favorite) {
 			const remaining = images.filter(item => item.id !== id);
 			setImages(remaining);
 			if (currentId === id) setCurrentId(remaining[Math.min(currentIndex, remaining.length - 1)]?.id ?? null);
@@ -447,7 +482,7 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 		setLoading(true);
 		setError(null);
 		try {
-			const items = await collectionPhotos(type, favorites, date);
+			const items = await collectionPhotos(type, type === 'favorites' ? await loadFavorites() : [], date);
 			if (request !== requestId.current) return;
 			libraryScroll.current = { top: 0 };
 			setCollection({ type, date });
@@ -467,7 +502,22 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 		setActivePanel(null);
 		setPostitVisible(false);
 		setControlsVisible(true);
+		// Coming from the viewer, the gallery shows the picture last looked at.
+		if (viewMode !== 'library') libraryScroll.current.reveal = true;
 		setViewMode('library');
+	}
+
+	// Gallery 3.0: from a search result or a collection, open the sequence the
+	// current picture belongs to, on that picture.
+	async function openSequence() {
+		if (currentImage == null) return;
+		try {
+			const directory = activeDirectory ?? (await directoryTreeApi.byId(currentImage.directoryId));
+			await navigateTo(directory.path, { path: directory.path, indexed: true, imageCount: 1 }, currentImage.id);
+			showLibrary();
+		} catch (err) {
+			reportError(err);
+		}
 	}
 
 	function goHome() {
@@ -683,6 +733,11 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 	// (20/11/2026, explicit ask) - frozen on the server like a search result
 	// (SharedSearchService.shareStarred), so the same /share/search/ link,
 	// maximum and truncation warning.
+	// Hearts of one sequence, or all of them with null (30/12/2026).
+	function handleShareFavorites(directoryId) {
+		shareFrozenList(() => shareApi.shareFavorites(directoryId));
+	}
+
 	function handleShareStarred() {
 		if (!activeDirectory) return;
 		shareFrozenList(() => shareApi.shareStarred(activeDirectory.id));
@@ -784,7 +839,9 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 			setActivePanel(null);
 			return;
 		}
-		setViewMode('mosaic');
+		// Gallery 3.0 has no separate mosaic: its gallery already is one.
+		if (journal) showLibrary();
+		else setViewMode('mosaic');
 	}
 	function handlePinchInToSingle() {
 		if (activePanel) {
@@ -824,16 +881,15 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 			return;
 		}
 		setCurrentId(id);
-		if (journal) {
-							if (collection) navigateTo(currentPath, null);
-							setViewMode('single');
-						}
 	}
+
+	// The path in the viewer's top bar is the current picture's own sequence.
+	const shownPath = library ? (searchActive ? '' : currentPath) : activeDirectory?.path;
 
 	return (
 		<div className={`mobile-home-page${library ? ' phone-library' : ''}`}>
 			{journal && activePanel && <button type="button" className="phone-scrim" aria-label={t('common.close')} onClick={() => setActivePanel(null)} />}
-			<MobileSlidePanel open={activePanel === 'nav'}>
+			{!journal && <MobileSlidePanel open={activePanel === 'nav'}>
 				<MobileNavPanel
 					currentPath={currentPath}
 					subdirectories={subdirectories}
@@ -841,7 +897,7 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 					onSelect={(node) => navigateTo(node.path, node)}
 					error={activePanel === 'nav' ? error : null}
 				/>
-			</MobileSlidePanel>
+			</MobileSlidePanel>}
 
 			<MobileSlidePanel open={activePanel === 'menu'}>
 				<MobileMenuPanel
@@ -876,6 +932,9 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 				canShareSequence={collection ? false : searchActive ? images.length > 0 && lastSearchFilters != null : activeDirectory != null}
 				onShareStarred={searchActive ? undefined : handleShareStarred}
 				canShareStarred={activeDirectory != null && images.some((img) => img.rating > -1 && (img.mediaType !== 'VIDEO' || videoSharingAllowed))}
+				onShareFavorites={!journal ? undefined : collection?.type === 'favorites' ? () => handleShareFavorites(null)
+					: searchActive || !activeDirectory ? undefined : () => handleShareFavorites(activeDirectory.id)}
+				canShareFavorites={images.some((img) => favorites.has(img.id) && (img.mediaType !== 'VIDEO' || videoSharingAllowed))}
 				busy={shareBusy}
 				error={shareError}
 				status={shareStatus}
@@ -912,7 +971,7 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 								</button>
 							)}
 							<button type="button" aria-label={t(dark ? 'journal.light' : 'journal.dark')}
-								onClick={() => change({ theme: dark ? 'light' : 'dark' })}>
+								onClick={onSwitchMode}>
 								<JournalIcon name={dark ? 'sun' : 'moon'} />
 							</button>
 						</>
@@ -922,6 +981,10 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 							{t('mobile.quit')} <MobileIcon name="power" />
 						</button>
 					</>}
+					{journal && (library ? shownPath : shownPath != null) && (
+						<PhonePath path={shownPath} onBack={library ? cdParent : showLibrary}
+							onNavigate={path => { showLibrary(); navigateTo(path, null); }} />
+					)}
 				</header>
 
 				{/* Not rendered here while the nav panel is open (13/09/2026) - that
@@ -939,7 +1002,7 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 							search={searchActive} loading={loading} scroll={libraryScroll}
 							onBack={collection ? goHome : cdParent} onFolder={node => navigateTo(node.path, node)}
 							onOpen={id => { setCurrentId(id); setViewMode('single'); }}
-							onRate={handleMosaicRate} onShare={toggleShare} onMosaic={() => setViewMode('mosaic')}
+							onRate={handleMosaicRate} onShare={toggleShare}
 							onEdit={() => setActivePage('dirEdit')} />
 					) : viewMode === 'mosaic' ? (
 						<MobileMosaicView
@@ -989,9 +1052,15 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 					{journal && <button type="button" onClick={showLibrary}>
 						<JournalIcon name="gallery" /> {t('nav.gallery')}
 					</button>}
-					<button type="button" onClick={toggleNav}>
-						<MobileIcon name="bullets" /> {t('mobile.go')}
-					</button>
+					{!journal ? (
+						<button type="button" onClick={toggleNav}>
+							<MobileIcon name="bullets" /> {t('mobile.go')}
+						</button>
+					) : searchActive && currentImage && (
+						<button type="button" onClick={openSequence}>
+							<MobileIcon name="bullets" /> {t('mobile.seeSequence')}
+						</button>
+					)}
 					<button type="button" onClick={toggleShare}>
 						<MobileIcon name="share" /> {t('mobile.share')}
 					</button>
@@ -1006,7 +1075,6 @@ function MobileSession({ user, onlineCapture, journal, dark, stripVisible, chang
 					)}
 					<button type="button" disabled={journal && !currentImage && !activeDirectory} onClick={() => {
 						if (journal) setError(null);
-						if (journal && viewMode === 'mosaic') setViewMode('single');
 						setPostitVisible(v => !v);
 					}}>
 						<MobileIcon name="comment" /> {t('mobile.edit')}

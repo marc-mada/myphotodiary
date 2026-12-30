@@ -49,7 +49,7 @@
     "retry": "Retry"
   },
   "journal": {
-    "accountTheme": "Use my presentation",
+    "menu": "Menu",
     "missingThumbnail": "Preview unavailable",
     "home": "Home",
     "filterTags": "Filter tags",
@@ -318,10 +318,9 @@
   "mobile": {
     "favorites": "Favorites",
     "memories": "On this day",
-    "personal": "Personal favorites on this device",
+    "personal": "Your personal favorites, visible only to you",
     "noFavorites": "Tap the heart on a photo to find it here.",
     "noMemories": "No memories on this date in previous years.",
-    "temporaryFavorites": "Favorites are temporary. Local storage is unavailable.",
     "install": "Add to Home Screen",
     "installed": "You are already using the installed app.",
     "https": "This address uses HTTP. Use HTTPS for full installation. A shortcut may be available.",
@@ -346,6 +345,8 @@
     "shareCurrentImage": "Share current image",
     "shareCurrentSequence": "Share current sequence",
     "shareStarredImages": "Share starred pictures",
+    "shareFavorites": "Share favorites",
+    "seeSequence": "Go to the sequence",
     "rateImage": "Rate this picture",
     "noStar": "No star",
     "home": "Home",

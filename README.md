@@ -130,6 +130,26 @@ see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Release Notes
 
+### Unreleased — Gallery 3.0 (preview)
+
+A redesigned interface by Clément Lamberton, **optional** and off by
+default: the classic interface stays the one you get, on desktop and on
+mobile. **Try Gallery 3.0** switches to it (left column on desktop, Menu
+on mobile), **Classic gallery** switches back. User's Manual, §15.
+
+- **Folder tiles with cover pictures**, months written out, and each
+  sequence opening as a grid of thumbnails.
+- **Photo map**: every located picture on one map, filtered by year,
+  month and event.
+- **Mobile**: tabs at the bottom, the complete path at the top, pinch
+  from a picture back to the gallery, "On this day" memories, and a
+  redesigned upload with previews that can be cancelled at any time.
+- **Favorites** (mobile): a heart on a picture adds it to your personal
+  favorites, stored in your account, and the Share popup gets **Share
+  favorites**.
+- **Light and dark modes** stored in your account, so they follow you
+  from one device to another.
+
 ### 2.17.0 — 2026-12-14
 
 - **Search result order**: with a **Since** date, results are now listed

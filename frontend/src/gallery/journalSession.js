@@ -15,7 +15,8 @@
  ******************************************************************************/
 
 // Keep only display choices on this browser, scoped to the signed-in user.
-const defaults = { journal: false, theme: 'light', stripVisible: true };
+// Light/dark isn't one of them: it belongs to the account (presentation.js).
+const defaults = { journal: false, stripVisible: true };
 
 export function readPreferences(userName, surface = 'desktop') {
 	if (!userName) return defaults;
@@ -24,7 +25,6 @@ export function readPreferences(userName, surface = 'desktop') {
 		if (!value) return defaults;
 		return {
 			journal: value.journal === true,
-			theme: ['light', 'dark', 'account'].includes(value.theme) ? value.theme : 'light',
 			stripVisible: value.stripVisible !== false,
 		};
 	} catch {
@@ -32,10 +32,10 @@ export function readPreferences(userName, surface = 'desktop') {
 	}
 }
 
-export function rememberPreferences(userName, { journal, theme, stripVisible }, surface = 'desktop') {
+export function rememberPreferences(userName, { journal, stripVisible }, surface = 'desktop') {
 	if (!userName) return;
 	try {
-		localStorage.setItem(preferenceKey(userName, surface), JSON.stringify({ journal, theme, stripVisible }));
+		localStorage.setItem(preferenceKey(userName, surface), JSON.stringify({ journal, stripVisible }));
 	} catch {
 		// In restricted browsers the choices still work during this visit.
 	}

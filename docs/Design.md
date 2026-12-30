@@ -219,6 +219,11 @@ erDiagram
         boolean allow_video_sharing "V15, default false"
         boolean compact_original_videos "V19, default false"
     }
+    favorite {
+        varchar user_name PK_FK
+        bigint image_id PK_FK
+        timestamp added_at
+    }
 ```
 
 ### Migration history
@@ -245,6 +250,7 @@ erDiagram
 | V18 | `app_user.online_capture` | Mobile Camera/Film menu entries per user (off by default) |
 | V19 | `image.video_playback`, `video_job`, `app_settings.compact_original_videos` | Any video format accepted: background H.264 playback copies, optional compaction of old-format originals (§8) |
 | V20 | `app_settings.video_compression_floor` | Lowest resolution (720 or 1080) for videos compressed in the browser before upload (§8) |
+| V21 | `favorite` (user, picture; both cascade) | Personal favorites in Gallery 3.0 (§9) |
 
 Every migration after V2/V3 deliberately adds only the column(s) the
 screen actually being built needs at that moment — a running principle
@@ -358,7 +364,8 @@ classes:
 | `MediaType` | `IMAGE`/`VIDEO` discriminator on the `image` table — no parallel `Video` entity, so every existing feature (tags, search, RBAC, rating) works unmodified for video |
 | `ShareTokenService` | HMAC-signed, stateless, 30-day external share tokens — `IMAGE`/`SEQUENCE` scope + target id in the payload, own secret from `VideoStreamTokenService`'s; no DB row, no schema change |
 | `ShareController` | Issues share tokens (authenticated, RBAC-checked) and serves the `permitAll()` `/api/public/**` read surface they unlock |
-| `*Controller` (7 of them) | REST surface — see §6 |
+| `Favorite`, `FavoriteController` | The signed-in user's own hearts (V21); sharing them goes through `SharedSearchService` (a frozen list, like a search result) |
+| `*Controller` | REST surface — see §6 |
 | `GalleryApiExceptionHandler` | `@RestControllerAdvice` mapping domain exceptions to HTTP status codes |
 
 ### `settings` package
@@ -435,6 +442,13 @@ means "any authenticated role."
 | GET | `/api/videos/{imageId}/status` | any (read access to the video) | `{videoPlayback}` — polled by the player while the copy is being made |
 | GET | `/api/admin/video-jobs` | ADMIN | `{pending, running, failed}` background video jobs (Admin → Configure) |
 | POST | `/api/images/{imageId}/move` | RBAC `EDIT_IMAGE` (+ `EDIT_SEQUENCE` on the target when the sequence changes) | Rename and/or move one picture or video (`{newName, targetPath}`, either null to keep): files and `.thumbnails`/`.webimg` move, row keeps its id; same extension required; name taken in the target → 409, never suffixed; unindexed target folder is indexed first; files moved back if the DB update fails |
+| GET | `/api/me/favorites` | self | Own favorite picture ids, most recent first |
+| PUT/DELETE | `/api/me/favorites/{imageId}` | self (PUT: read access to the picture) | Add/remove a heart, idempotent |
+| POST | `/api/me/favorites/share` | self | Freeze and share own favorites — `directoryId` (optional) limits them to one sequence; same response and `/share/search/` link as a shared search |
+| GET | `/api/directory-covers` | any (readable groups) | One cover picture URL per child folder, in one query |
+| GET | `/api/images/{imageId}/grid` | any (read access) | 400px JPEG made on demand from the web tier; nothing on disk, 32 MB in-memory cache, two at a time |
+| GET | `/api/photo-map` | any (readable groups) | Positions of all located pictures, by sequence path (own GPS, else the sequence's, flagged `approximate`) |
+| GET | `/api/mobile/search` / `/memories` / `/selection` | any (readable groups) | Compact picture lists: unpaginated search, same day in previous years, up to 200 given ids |
 | POST | `/api/images/{imageId}/rotate` | RBAC `EDIT_IMAGE` | Rotate original/web/thumbnail 90° × `quarterTurns` (optional, 1..3, default 1) right in place, one re-encode (rejects video) |
 | GET | `/api/images/{imageId}/share-token` | any | Issue a 30-day, IMAGE-scoped external share token |
 | GET | `/api/directories/{directoryId}/share-token` | any | Issue a 30-day, SEQUENCE-scoped external share token |
@@ -746,6 +760,28 @@ presentation.js).
 Adding a presentation = one CSS block + one id in
 `UserSettingsUpdater.PRESENTATIONS` and `presentation.js` + its label.
 
+**Gallery 3.0 (preview)**: an opt-in second presentation of both trees,
+contributed by Clément Lamberton (12/2026). The classic one is kept in
+parallel and stays the default. The components are the same ones with a
+`journal` prop, plus their own: `Journal*.jsx`, `WorldMap.jsx` (desktop),
+`MobileLibrary.jsx`, `MobileFilmstrip.jsx`, `MobileComments.jsx`,
+`MobileUploadQueue.jsx` (mobile), and stylesheets scoped under
+`.journal-shell` / `.mobile-v3`.
+
+- *Which interface* and *filmstrip shown* are per browser and per user
+  (`journalSession.js`, `localStorage`, desktop and mobile separately).
+- *Light/dark* is `app_user.presentation` (30/12/2026): `bright` or
+  `dark` is saved by the switch, any other presentation is read as the
+  mode it is closest to (`isDarkPresentation`, `modePresentation` in
+  presentation.js). The five other presentations only serve the classic
+  desktop and can go with it.
+- Mobile has no mosaic there: `MobileLibrary` already is the grid of the
+  sequence, windowed above 120 pictures. Pinching in from the viewer goes
+  back to it, scrolled to the current picture if it isn't visible.
+- `adaptiveUpload().abort()` also cancels a video compression in progress
+  (an `AbortSignal` down to Mediabunny's `Conversion.cancel()`), which is
+  what makes the upload dialog's Cancel immediate.
+
 ## 10. Feature list
 
 **Gallery & upload**
@@ -970,7 +1006,7 @@ for the full rationale)
 
 ## 11. Testing
 
-298 backend tests (JUnit 5 + `@SpringBootTest`, real HSQLDB in-memory per
+325 backend tests (JUnit 5 + `@SpringBootTest`, real HSQLDB in-memory per
 test class — `DatabaseBackupServiceTest` is the one deliberate exception,
 built against a real *file-mode* HSQLDB it constructs by hand, since
 `BACKUP DATABASE` is a documented no-op against an in-memory catalog; see
@@ -1011,7 +1047,8 @@ playable H.264 copy, a portrait 1440×2560 60 fps H.264 gets a 1080×1920
 original fails after 3 attempts, and with compaction on every copy runs
 before any compaction and an MJPEG AVI becomes a smaller HEVC `.mp4`
 whose thumbnail and copy follow the new name).
-No frontend automated test suite yet — frontend changes have instead been
+A small frontend suite (`npm test`, Node's own test runner with server-side
+rendering, 36 tests) covers Gallery 3.0. Everything else in the frontend has been
 verified through direct, real-browser (Playwright/Chromium) checks against
 running dev instances, slice by slice.
 

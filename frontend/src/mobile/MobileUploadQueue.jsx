@@ -89,7 +89,9 @@ export function MobileUploadQueue({ files, onRemove }) {
 	);
 }
 
-export function MobileTransfer({ progress, file, compressing, onStop }) {
+// Cancel drops the file being sent. Once it has been sent entirely the server
+// is already storing it, so cancelling could no longer prevent the publication.
+export function MobileTransfer({ progress, file, compressing, onStop, onCancel }) {
 	const { t } = useTranslation();
 	const dialog = useRef(null);
 	const [stopping, setStopping] = useState(false);
@@ -112,6 +114,7 @@ export function MobileTransfer({ progress, file, compressing, onStop }) {
 			{done + 1 < total && <button type="button" disabled={stopping} onClick={() => { setStopping(true); onStop(); }}>
 				{t(stopping ? 'mobile.stopping' : 'mobile.stopAfter')}
 			</button>}
+			<button type="button" disabled={!compressing && fraction === 1} onClick={onCancel}>{t('common.cancel')}</button>
 		</dialog>
 	);
 }

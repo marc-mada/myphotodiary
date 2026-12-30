@@ -21,6 +21,8 @@
 	--phone-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
 	--phone-bottom: max(6px, env(safe-area-inset-bottom));
 }
+/* "only": keeps Android browsers from darkening the light mode themselves. */
+.mobile-v3 { color-scheme: only light; }
 .mobile-v3.journal-dark { color-scheme: dark; }
 .mobile-v3 :is(.mobile-home-page, .mobile-page, .mobile-side-panel, .mobile-side-panel-inner, .mobile-share-popup) {
 	background: var(--paper);
@@ -105,6 +107,14 @@
 }
 .phone-title { margin: 0.7rem 0 1rem; }
 .phone-parent + .phone-title { margin-top: 0; }
+.mobile-v3 .mobile-home-header { flex-wrap: wrap; }
+.phone-path { display: flex; align-items: center; flex: 1 0 100%; min-width: 0; }
+.mobile-v3 .phone-path button { color: var(--violet); padding: 0; min-height: 36px; min-width: 0; flex: none; white-space: nowrap; }
+.mobile-v3 .phone-path .phone-up { width: 40px; justify-content: flex-start; }
+.phone-path > div { display: flex; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.phone-path > div::-webkit-scrollbar { display: none; }
+.phone-path > div > button::after { content: '›'; color: var(--muted); margin: 0 0.4rem 0 0; }
+.phone-path strong { white-space: nowrap; font-size: 0.9rem; }
 .phone-title h1, .phone-photo-title h2 {
 	flex: 1;
 	margin: 0;
@@ -145,7 +155,8 @@
 .phone-empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
 .phone-tabs, .mobile-v3 .mobile-home-footer {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
 	background: var(--paper);
 	border-top: 1px solid var(--line);
 	padding: 6px 6px var(--phone-bottom);
@@ -163,13 +174,14 @@
 }
 .phone-tabs svg, .mobile-v3 .mobile-home-footer svg { width: 22px; height: 22px; }
 .phone-tabs button[aria-current] { color: var(--violet); background: var(--tint); }
-.mobile-v3 .mobile-home-page:not(.phone-library) { background: #101017; }
+.mobile-v3 .mobile-home-page:not(.phone-library) { background: var(--frame); }
+/* .mobile-photoframe paints its own black in the classic view. */
+.mobile-v3 .mobile-photoframe { background: var(--frame); }
+/* Bars over a full-frame picture: slightly see-through. */
 .mobile-v3 .mobile-home-page:not(.phone-library) :is(.mobile-home-header, .mobile-home-footer) {
-	background: #12111be8;
-	color: white;
-	border-color: #ffffff20;
+	background: color-mix(in srgb, var(--paper) 92%, transparent);
+	color: var(--ink);
 }
-.mobile-v3 .mobile-home-page:not(.phone-library) .mobile-home-header > button:last-child { color: white; }
 .mobile-v3 .mobile-home-page:not(.phone-library) .form-error { position: absolute; top: 4rem; z-index: 3; background: var(--paper); }
 .mobile-v3 .phone-scrim { position: absolute; inset: 0; z-index: 5; background: #08091a66; border-radius: 0; width: 100%; }
 .mobile-v3 .mobile-side-panel { z-index: 6; }
@@ -306,15 +318,14 @@
 
 /* Reserve space for the strip and native video controls. Double-tap restores
    the full frame without remounting the media or interrupting playback. */
-.mobile-v3 .phone-viewer { display: flex; flex-direction: column; background: #101017; }
+.mobile-v3 .phone-viewer { display: flex; flex-direction: column; background: var(--frame); }
 .mobile-v3 .phone-viewer :is(.mobile-home-header, .mobile-home-footer) { position: relative; flex: none; }
 .mobile-v3 .phone-viewer .mobile-home-content { flex: 1; min-height: 0; height: auto; }
 .mobile-v3 .phone-viewer .mobile-home-footer {
-	grid-template-columns: repeat(5, minmax(0, 1fr));
 	padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
 }
 .mobile-v3 .mobile-home-footer .phone-strip-toggle { font-variant-numeric: tabular-nums; }
-.mobile-v3 .mobile-home-footer .phone-strip-toggle[aria-expanded=true] { color: #d3cbff; background: #8471ff35; }
+.mobile-v3 .mobile-home-footer .phone-strip-toggle[aria-expanded=true] { color: var(--violet); background: var(--tint); }
 .phone-filmstrip {
 	flex: none;
 	overflow-x: auto;
@@ -334,11 +345,11 @@
 	padding: 0;
 	border-radius: 10px;
 	overflow: hidden;
-	background: #272632;
+	background: var(--soft);
 }
-.phone-filmstrip button[aria-current=true] { outline: 3px solid #a48aff; outline-offset: 0; }
+.phone-filmstrip button[aria-current=true] { outline: 3px solid var(--violet); outline-offset: 0; }
 .phone-filmstrip img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.phone-filmstrip .journal-missing { color: white; font-size: 10px; overflow-wrap: anywhere; }
+.phone-filmstrip .journal-missing { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
 @media (max-height: 510px) {
 	.phone-filmstrip { padding-block: 4px; }
 	.phone-filmstrip > div { height: 44px; }
@@ -422,10 +433,17 @@
 .phone-fav span { background: #101021b8; color: white; border-radius: 50%; width: 26px; font-size: 18px; line-height: 26px; text-align: center; }
 .phone-fav[aria-pressed=true] span { background: #6142ce; }
 .mobile-v3 .mobile-home-header button.phone-heart { font-size: 26px; margin-left: auto; }
-.mobile-v3 .mobile-home-header button.phone-heart[aria-pressed=true] { color: #bda9ff; }
+.mobile-v3 .mobile-home-header button.phone-heart[aria-pressed=true] { color: var(--violet); }
 .phone-year { position: absolute; left: 5px; bottom: 6px; background: #101021b8; color: white; font-size: 11px; padding: 3px 5px; border-radius: 8px; pointer-events: none; }
 .phone-photos { overflow-anchor: none; }
 .mobile-v3 .phone-install { text-align: left; }
 .phone-install header { display: flex; align-items: center; margin-bottom: 14px; }
 .mobile-v3 .phone-install header button { margin: 0 0 0 auto; width: 44px; font-size: 22px; }
 .phone-install .phone-notice { background: var(--tint); color: var(--violet); padding: 12px; border-radius: 12px; }
+
+/* Lying down, height is scarce: the path shares the top bar's own row. */
+@media (orientation: landscape) and (max-height: 510px) {
+	.mobile-v3 .mobile-home-header { flex-wrap: nowrap; }
+	.mobile-v3 .mobile-home-header .phone-path { flex: 1 1 0; order: 1; margin-left: 12px; }
+	.mobile-v3 .mobile-home-header > button:not(:first-child, .journal-brand) { order: 2; margin-left: 0; }
+}

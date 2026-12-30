@@ -126,6 +126,10 @@ export const meApi = {
 	// 'WRITER' client-side; see groupApi.list below for the ADMIN-only full
 	// list this deliberately doesn't replace.
 	groups: () => apiFetch('/api/me/groups'),
+
+	// Personal favorites (30/12/2026) - picture ids, most recently added first.
+	favorites: () => apiFetch('/api/me/favorites'),
+	setFavorite: (imageId, favorite) => apiFetch(`/api/me/favorites/${imageId}`, { method: favorite ? 'PUT' : 'DELETE' }),
 };
 
 /** ADMIN-only full group list (12/09/2026, sequence group picker) - GroupController's own javadoc explains why this stays admin-only rather than open to every role like attributeApi.listAll above. */

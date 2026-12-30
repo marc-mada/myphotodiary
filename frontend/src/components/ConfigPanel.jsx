@@ -19,7 +19,9 @@ import { useTranslation } from 'react-i18next';
 import { appSettingsApi } from '../api/appSettings';
 import { invalidateTargetUploadSeconds } from '../upload/adaptiveShrink';
 import { meApi } from '../api/navigation';
-import { applyPresentation, DEFAULT_PRESENTATION, PRESENTATIONS } from '../presentation';
+import {
+	applyPresentation, DEFAULT_PRESENTATION, getPresentation, isDarkPresentation, modePresentation, PRESENTATIONS, subscribePresentation,
+} from '../presentation';
 import { usersApi } from '../api/users';
 import { useForbiddenAwareError } from '../temporaryMessage';
 
@@ -107,7 +109,7 @@ import { useForbiddenAwareError } from '../temporaryMessage';
  * needn't but simply have no reason to) exist, avoiding an ADMIN-only 403
  * on mount for the one call that would actually draw one.
  */
-export function ConfigPanel({ selfOnly = false }) {
+export function ConfigPanel({ selfOnly = false, journal = false }) {
 	const { t } = useTranslation();
 	const [users, setUsers] = useState([]);
 	const [selectedUserName, setSelectedUserName] = useState(null);
@@ -121,6 +123,10 @@ export function ConfigPanel({ selfOnly = false }) {
 	// Mobile Camera/Film menu entries (26/10/2026) - off by default.
 	const [onlineCapture, setOnlineCapture] = useState(false);
 	const [myUserName, setMyUserName] = useState(null);
+	// The light/dark switch of Gallery 3.0 stays reachable next to this form:
+	// follow it, or saving the form would put the previous mode back.
+	const editsOwnSettings = selfOnly || (myUserName != null && selectedUserName === myUserName);
+	useEffect(() => (editsOwnSettings ? subscribePresentation(() => setPresentation(getPresentation())) : undefined), [editsOwnSettings]);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState(null);
 	const reportError = useForbiddenAwareError(setError);
@@ -318,13 +324,20 @@ export function ConfigPanel({ selfOnly = false }) {
 				{/* Desktop presentation (18/10/2026) - see presentation.js. */}
 				<label>
 					{t('config.presentation')}
-					<select value={presentation} onChange={(e) => setPresentation(e.target.value)}>
-						{PRESENTATIONS.map((id) => (
-							<option key={id} value={id}>
-								{t(`presentation.${id}`)}
-							</option>
-						))}
-					</select>
+					{journal ? (
+						<select value={modePresentation(isDarkPresentation(presentation))} onChange={(e) => setPresentation(e.target.value)}>
+							<option value={modePresentation(false)}>{t('journal.light')}</option>
+							<option value={modePresentation(true)}>{t('journal.dark')}</option>
+						</select>
+					) : (
+						<select value={presentation} onChange={(e) => setPresentation(e.target.value)}>
+							{PRESENTATIONS.map((id) => (
+								<option key={id} value={id}>
+									{t(`presentation.${id}`)}
+								</option>
+							))}
+						</select>
+					)}
 				</label>
 				<label className="config-checkbox">
 					<input type="checkbox" checked={onlineCapture} onChange={(e) => setOnlineCapture(e.target.checked)} />

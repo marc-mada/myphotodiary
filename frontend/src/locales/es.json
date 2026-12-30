@@ -49,7 +49,7 @@
     "retry": "Reintentar"
   },
   "journal": {
-    "accountTheme": "Usar mi presentación",
+    "menu": "Menú",
     "missingThumbnail": "Vista previa no disponible",
     "home": "Inicio",
     "filterTags": "Filtrar etiquetas",
@@ -318,10 +318,9 @@
   "mobile": {
     "favorites": "Favoritos",
     "memories": "Tal día como hoy",
-    "personal": "Favoritos personales en este dispositivo",
+    "personal": "Sus favoritos personales, visibles solo para usted",
     "noFavorites": "Toca el corazón de una foto para verla aquí.",
     "noMemories": "No hay recuerdos de este día en años anteriores.",
-    "temporaryFavorites": "Favoritos temporales. El almacenamiento local no está disponible.",
     "install": "Añadir a la pantalla de inicio",
     "installed": "Ya estás usando la aplicación instalada.",
     "https": "Esta dirección usa HTTP. Para la instalación completa usa HTTPS. Puede haber un acceso directo.",
@@ -346,6 +345,8 @@
     "shareCurrentImage": "Compartir la foto actual",
     "shareCurrentSequence": "Compartir la secuencia actual",
     "shareStarredImages": "Compartir las imágenes con estrellas",
+    "shareFavorites": "Compartir los favoritos",
+    "seeSequence": "Ver la secuencia",
     "rateImage": "Valorar esta imagen",
     "noStar": "Ninguna estrella",
     "home": "Inicio",

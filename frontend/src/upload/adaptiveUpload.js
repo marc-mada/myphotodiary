@@ -50,16 +50,19 @@ import i18n from '../i18n';
 export function adaptiveUpload({ file, url, headers = {}, onProgress = () => {}, onCompressProgress = () => {} }) {
 	let cancelled = false;
 	let current = null;
+	// Also stops a video compression in progress, which can last minutes.
+	const compression = new AbortController();
 
 	// `{ body, params }` - a smaller copy to send instead, or null.
 	async function smallerCopy(budget) {
-		if (isVideoFile(file)) return maybeCompressVideo(file, budget, onCompressProgress);
+		if (isVideoFile(file)) return maybeCompressVideo(file, budget, onCompressProgress, compression.signal);
 		const shrunk = await maybeShrinkForUpload(file);
 		return shrunk === file ? null : { body: shrunk, params: {} };
 	}
 
 	const promise = (async () => {
 		const copy = await smallerCopy(await byteBudget());
+		if (cancelled) throw abortError();
 		if (copy?.tooLarge) throw tooLargeError(copy.tooLarge);
 		let prepared = copy ?? { body: file, params: {} };
 		let allowSwitch = copy == null;
@@ -147,6 +150,7 @@ export function adaptiveUpload({ file, url, headers = {}, onProgress = () => {},
 		promise,
 		abort: () => {
 			cancelled = true;
+			compression.abort();
 			if (current) current.abort();
 		},
 	};
