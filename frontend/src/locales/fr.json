@@ -26,6 +26,7 @@
     "poweredBy": "Propulsé par myPhotoDiary"
   },
   "nav": {
+    "favorites": "Favoris",
     "world": "Carte",
     "gallery": "Galerie",
     "search": "Rechercher",

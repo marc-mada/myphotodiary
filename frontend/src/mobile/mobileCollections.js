@@ -22,7 +22,7 @@ export function localDate(date = new Date()) {
 
 export function mobilePhoto(item) {
 	const base = '/api/images/' + item.id;
-	return { ...item, thumbnailUrl: base + '/thumbnail', gridUrl: base + (item.mediaType === 'VIDEO' ? '/thumbnail' : '/grid'), webUrl: base + '/web' };
+	return { ...item, thumbnailUrl: base + '/thumbnail', gridUrl: base + (item.mediaType === 'VIDEO' ? '/thumbnail' : '/grid'), webUrl: base + '/web', originalUrl: base + '/original' };
 }
 
 export async function collectionPhotos(type, favoriteIds, date) {

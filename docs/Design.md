@@ -763,7 +763,8 @@ Adding a presentation = one CSS block + one id in
 **Gallery 3.0 (preview)**: an opt-in second presentation of both trees,
 contributed by Clément Lamberton (12/2026). The classic one is kept in
 parallel and stays the default. The components are the same ones with a
-`journal` prop, plus their own: `Journal*.jsx`, `WorldMap.jsx` (desktop),
+`journal` prop, plus their own: `Journal*.jsx`, `WorldMap.jsx`,
+`FavoritesScreen.jsx` (desktop), `useFavorites.js` (both),
 `MobileLibrary.jsx`, `MobileFilmstrip.jsx`, `MobileComments.jsx`,
 `MobileUploadQueue.jsx` (mobile), and stylesheets scoped under
 `.journal-shell` / `.mobile-v3`.
@@ -1048,7 +1049,7 @@ original fails after 3 attempts, and with compaction on every copy runs
 before any compaction and an MJPEG AVI becomes a smaller HEVC `.mp4`
 whose thumbnail and copy follow the new name).
 A small frontend suite (`npm test`, Node's own test runner with server-side
-rendering, 36 tests) covers Gallery 3.0. Everything else in the frontend has been
+rendering, 37 tests) covers Gallery 3.0. Everything else in the frontend has been
 verified through direct, real-browser (Playwright/Chromium) checks against
 running dev instances, slice by slice.
 

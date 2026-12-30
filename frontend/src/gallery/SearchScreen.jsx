@@ -33,6 +33,7 @@ import { hasSearchCriteria, MIN_TEXT_SEARCH_LENGTH } from './searchCriteria';
 import { SequenceGeolocationForm } from './SequenceGeolocationForm';
 import { StarRating } from './StarRating';
 import { useForbiddenAwareError } from '../temporaryMessage';
+import { useFavorites } from './useFavorites';
 
 /**
  * Replaces the legacy QuerySvr-backed search (Design.md §16.5) - a direct
@@ -150,6 +151,7 @@ export function SearchScreen({ onGoToDirectory, query, onQuery, journal = false,
 	// access" message instead of raw backend text - see GalleryScreen's own
 	// identical comment.
 	const reportError = useForbiddenAwareError(setError);
+	const { favorites, toggle: toggleFavorite } = useFavorites(journal, reportError);
 	const [slideShowIntervalMs, setSlideShowIntervalMs] = useState(null);
 	const [postItFadeDelayMs, setPostItFadeDelayMs] = useState(null);
 	// Same "which groups can this user move a sequence into" resolution as
@@ -778,7 +780,7 @@ export function SearchScreen({ onGoToDirectory, query, onQuery, journal = false,
 						<p className="search-result-count">{t('search.matchCount', { count: totalCount })}</p>
 					)}
 					{showGrid ? (
-						<JournalGrid restorePhoto={restorePhoto} images={images} currentId={currentId} onSelect={(id) => { setCurrentId(id); setGrid(false); }}>
+						<JournalGrid restorePhoto={restorePhoto} images={images} currentId={currentId} favorites={favorites} onFavorite={toggleFavorite} onSelect={(id) => { setCurrentId(id); setGrid(false); }}>
 							{!images.length && !error && (
 								<p role="status" className="journal-search-state">
 									<JournalIcon name="search" />
@@ -827,6 +829,7 @@ export function SearchScreen({ onGoToDirectory, query, onQuery, journal = false,
 					)}
 					{journal && !grid && currentDirectory && currentImage && (
 						<JournalDetails directory={currentDirectory} image={currentImage}
+							favorite={favorites.has(currentId)} onFavorite={() => toggleFavorite(currentId)}
 							onSequence={() => setOpenPopup('sequence')} onImage={() => setOpenPopup('image')} />
 					)}
 				</div>

@@ -35,6 +35,7 @@ import { Popup } from './Popup';
 import { SequenceGeolocationForm } from './SequenceGeolocationForm';
 import { Uploader } from './Uploader';
 import { useForbiddenAwareError } from '../temporaryMessage';
+import { useFavorites } from './useFavorites';
 
 /**
  * Replaces the legacy gallery half of index.jsp/idx.js (Design.md §16.9
@@ -89,6 +90,7 @@ export function GalleryScreen({
 	// "Forbidden access" message instead of raw backend text - every other
 	// error keeps the plain setError(err.message) behavior below.
 	const reportError = useForbiddenAwareError(setError);
+	const { favorites, toggle: toggleFavorite } = useFavorites(journal, reportError);
 	// Slideshow delay (legacy UserConfiguration.slideShowInterval) - loaded
 	// once from the caller's own settings (MeController), editable from the
 	// Admin screen's Config panel exactly like legacy's admin.jsp did.
@@ -432,13 +434,13 @@ export function GalleryScreen({
 	// doc: it has no reliable way to know its own public-facing scheme/host
 	// from behind a reverse proxy), so this is the one place that actually
 	// knows what to put in front of it.
-	async function copyShareLink(path) {
+	async function copyShareLink(path, warning) {
 		setError(null);
 		try {
 			const url = `${window.location.origin}${path}`;
 			await copyTextToClipboard(url);
-			setCopyFeedback(t('gallery.linkCopied'));
-			setTimeout(() => setCopyFeedback(null), 2500);
+			setCopyFeedback(warning ?? t('gallery.linkCopied'));
+			setTimeout(() => setCopyFeedback(null), warning ? 8000 : 2500);
 		} catch (err) {
 			reportError(err);
 		}
@@ -448,6 +450,18 @@ export function GalleryScreen({
 		if (currentId == null) return;
 		const { token } = await shareApi.getImageShareToken(currentId);
 		await copyShareLink(`/share/image/${currentId}?token=${encodeURIComponent(token)}`);
+	}
+
+	// The user's own favorites of this sequence (30/12/2026, Gallery 3.0).
+	async function handleShareFavorites() {
+		setError(null);
+		try {
+			const shared = await shareApi.shareFavorites(directory.id);
+			await copyShareLink(`/share/search/${shared.id}?token=${encodeURIComponent(shared.token)}`,
+				shared.truncated ? t('search.shareTruncated', { count: shared.sharedCount, total: shared.matchCount }) : undefined);
+		} catch (err) {
+			reportError(err);
+		}
 	}
 
 	async function handleCopySequenceLink() {
@@ -610,6 +624,8 @@ export function GalleryScreen({
 							onToggle={() => { restorePhoto.current = grid ? null : currentId; setGrid(!grid); }}
 							stripVisible={stripVisible}
 							onToggleStrip={onToggleStrip}
+							onShareFavorites={directory && images.some((img) => img.directoryId === directory.id && favorites.has(img.id)
+								&& (img.mediaType !== 'VIDEO' || videoSharingAllowed)) ? handleShareFavorites : undefined}
 						/>
 					)}
 					{showFolders ? (
@@ -629,6 +645,8 @@ export function GalleryScreen({
 							directory={directory}
 							onSequence={() => setOpenPopup('sequence')}
 							images={decoratedImages}
+							favorites={favorites}
+							onFavorite={toggleFavorite}
 							currentId={currentId}
 							onSelect={(id) => {
 								setCurrentId(id);
@@ -666,6 +684,8 @@ export function GalleryScreen({
 							directory={directory}
 							image={currentImage?.directoryId === directory.id ? currentImage : null}
 							onSequence={() => setOpenPopup('sequence')}
+							favorite={favorites.has(currentId)}
+							onFavorite={() => toggleFavorite(currentId)}
 							onImage={() => setOpenPopup('image')}
 						/>
 					)}

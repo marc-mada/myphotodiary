@@ -28,6 +28,7 @@ import { UserTable } from './components/UserTable';
 import { readPreferences, rememberPreferences } from './gallery/journalSession';
 import { JournalHeader, JournalNav, JournalSettings } from './gallery/JournalNav';
 import './gallery/journalAdmin.css';
+import { FavoritesScreen } from './gallery/FavoritesScreen';
 import { WorldMap } from './gallery/WorldMap';
 import { GalleryScreen } from './gallery/GalleryScreen';
 import { SearchScreen } from './gallery/SearchScreen';
@@ -253,6 +254,7 @@ function AppContent() {
 		onGallery: () => openScreen('gallery'),
 		onSearch: () => openScreen('search'),
 		onWorld: () => openScreen('world'),
+		onFavorites: () => openScreen('favorites'),
 		onAdmin: canSeeAdminTab ? () => openScreen('admin') : undefined,
 	};
 	const settings = <JournalSettings dark={journalDark} onSwitchMode={switchMode}
@@ -309,6 +311,9 @@ function AppContent() {
 				)}
 				{journal && screen === 'world' && (
 					<WorldMap navigation={navigation} settings={settings} onOpen={handleGoToDirectory} />
+				)}
+				{journal && screen === 'favorites' && (
+					<FavoritesScreen navigation={navigation} settings={settings} stripVisible={stripVisible} onGoToDirectory={handleGoToDirectory} />
 				)}
 				{screen === 'admin' && canSeeAdminTab && (journal ? (
 					<div className="journal-gallery journal-admin gallery-screen">

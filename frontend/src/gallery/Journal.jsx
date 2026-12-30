@@ -48,14 +48,25 @@ function DateTaken({ date }) {
 	return <time dateTime={date}>{value.toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}</time>;
 }
 
-export function JournalDetails({ directory, image, onSequence, onImage }) {
+// A personal heart (useFavorites.js) - only where the screen provides one.
+function Heart({ favorite, label, onClick }) {
+	const { t } = useTranslation();
+	return (
+		<button type="button" className="journal-heart" aria-pressed={favorite} title={t('nav.favorites')}
+			aria-label={t('nav.favorites') + ' · ' + label} onClick={onClick}>
+			<JournalIcon name="favorites" />
+		</button>
+	);
+}
+
+export function JournalDetails({ directory, image, onSequence, onImage, favorite = false, onFavorite }) {
 	const { t } = useTranslation();
 	return (
 		<div className="journal-details">
 			<section>
 				<div className="journal-line">
 					<strong>{directory.path || t('directoryTree.root')}</strong>
-					<button type="button" onClick={onSequence}><JournalIcon name="edit" />{t('journal.editSequence')}</button>
+					{onSequence && <button type="button" onClick={onSequence}><JournalIcon name="edit" />{t('journal.editSequence')}</button>}
 				</div>
 				{directory.description && <p>{directory.description}</p>}
 				<Tags names={directory.attributeNames} />
@@ -65,7 +76,8 @@ export function JournalDetails({ directory, image, onSequence, onImage }) {
 					<div className="journal-line">
 						<strong>{image.name}</strong>
 						<Rating image={image} />
-						<button type="button" onClick={onImage}><JournalIcon name="edit" />{t('journal.editDetails')}</button>
+						{onFavorite && <Heart favorite={favorite} label={image.name} onClick={onFavorite} />}
+						{onImage && <button type="button" onClick={onImage}><JournalIcon name="edit" />{t('journal.editDetails')}</button>}
 					</div>
 					<div className="journal-facts">
 						<DateTaken date={image.captureDate} />
@@ -88,7 +100,7 @@ export function Thumbnail({ src, fallback }) {
 		: <img src={url} alt="" loading="lazy" decoding="async" onError={() => setUrl(url === fallback ? null : fallback)} />;
 }
 
-export function JournalGrid({ restorePhoto, images, currentId, onSelect, directory, onSequence, folders, onFolder, children }) {
+export function JournalGrid({ restorePhoto, images, currentId, onSelect, directory, onSequence, folders, onFolder, favorites, onFavorite, children }) {
 	const { t, i18n } = useTranslation();
 	// Thumbnails share the application's origin and session cookie. Native lazy
 	// loading avoids starting a fetch for every item in a large sequence.
@@ -120,11 +132,14 @@ export function JournalGrid({ restorePhoto, images, currentId, onSelect, directo
 			)}
 			<div className="journal-grid" role="group" aria-label={t('journal.grid')}>
 				{images.map((image) => (
-					<button key={image.id} ref={image.id === currentId ? restoreSelection : null} type="button" aria-current={image.id === currentId} title={image.name} onClick={() => onSelect(image.id)}>
-						<Thumbnail key={image.gridUrl || image.thumbnailUrl} src={image.gridUrl || image.thumbnailUrl} fallback={image.thumbnailUrl} />
-						<strong>{image.mediaType === 'VIDEO' && '▶ '}{image.description || image.name}</strong>
-						<span className="journal-facts"><DateTaken date={image.captureDate} /><Rating image={image} /></span>
-					</button>
+					<div key={image.id} className="journal-tile">
+						<button ref={image.id === currentId ? restoreSelection : null} type="button" aria-current={image.id === currentId} title={image.name} onClick={() => onSelect(image.id)}>
+							<Thumbnail key={image.gridUrl || image.thumbnailUrl} src={image.gridUrl || image.thumbnailUrl} fallback={image.thumbnailUrl} />
+							<strong>{image.mediaType === 'VIDEO' && '▶ '}{image.description || image.name}</strong>
+							<span className="journal-facts"><DateTaken date={image.captureDate} /><Rating image={image} /></span>
+						</button>
+						{favorites && <Heart favorite={favorites.has(image.id)} label={image.name} onClick={() => onFavorite(image.id)} />}
+					</div>
 				))}
 			</div>
 			{children}
@@ -132,7 +147,7 @@ export function JournalGrid({ restorePhoto, images, currentId, onSelect, directo
 	);
 }
 
-export function JournalToolbar({ path, onNavigate, hasImages, grid, onToggle, stripVisible, onToggleStrip }) {
+export function JournalToolbar({ path, onNavigate, hasImages, grid, onToggle, stripVisible, onToggleStrip, onShareFavorites }) {
 	const { t, i18n } = useTranslation();
 	const parts = path ? path.split('/') : [];
 	const paths = ['', ...parts.map((_, i) => parts.slice(0, i + 1).join('/'))];
@@ -148,6 +163,9 @@ export function JournalToolbar({ path, onNavigate, hasImages, grid, onToggle, st
 					);
 				})}
 			</nav>
+			{onShareFavorites && (
+				<button type="button" onClick={onShareFavorites}><JournalIcon name="share" />{t('mobile.shareFavorites')}</button>
+			)}
 			{hasImages && !grid && (
 				<button type="button" aria-expanded={stripVisible} onClick={onToggleStrip} title={t(stripVisible ? 'journal.hideStrip' : 'journal.showStrip')}
 					aria-label={t(stripVisible ? 'journal.hideStrip' : 'journal.showStrip')}>

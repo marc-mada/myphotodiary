@@ -93,7 +93,9 @@ export function MobileLibrary({ path, nodes, directory, images, currentId, searc
 			if (node && index >= 0) {
 				const row = node.getBoundingClientRect().top - container.getBoundingClientRect().top
 					+ container.scrollTop + Math.floor(index / columns) * step;
-				if (row < container.scrollTop || row + step > container.scrollTop + container.clientHeight) {
+				// The count/Share row stays stuck over the top of the grid.
+				const bar = node.previousElementSibling.offsetHeight;
+				if (row < container.scrollTop + bar || row + step > container.scrollTop + container.clientHeight) {
 					container.scrollTop = row - (container.clientHeight - step) / 2;
 				}
 			}
@@ -138,7 +140,6 @@ export function MobileLibrary({ path, nodes, directory, images, currentId, searc
 			<div className="phone-title">
 				<h1>{title}</h1>
 				{!search && directory && <button type="button" aria-label={t('journal.editSequence')} onClick={onEdit}><JournalIcon name="edit" /></button>}
-				{(images.length > 0 || (!search && directory)) && <button type="button" aria-label={t('mobile.share')} onClick={onShare}><MobileIcon name="share" /></button>}
 			</div>
 			{!search && !path && onCollection && <div className="phone-collections">
 				<button type="button" onClick={() => onCollection('favorites')}><span aria-hidden="true">♥</span>{t('mobile.favorites')}</button>
@@ -152,6 +153,7 @@ export function MobileLibrary({ path, nodes, directory, images, currentId, searc
 				<>
 					<div className="phone-photo-title">
 						<h2>{t('journal.count', { count: images.length })}</h2>
+						<button type="button" onClick={onShare}><MobileIcon name="share" />{t('mobile.share')}</button>
 					</div>
 					<div ref={grid} className="phone-photos" style={{ paddingTop: range.paddingTop, paddingBottom: range.paddingBottom }}>
 						{images.slice(range.start, range.end).map(image => (

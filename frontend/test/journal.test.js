@@ -377,6 +377,18 @@ test('mobile dates are local and videos use their stored thumbnail', async () =>
 	assert.equal(mobilePhoto({ id: 8, mediaType: 'VIDEO' }).gridUrl, '/api/images/8/thumbnail');
 });
 
+test('hearts appear on desktop only where a screen provides them', async () => {
+	const { neighborId } = await vite.ssrLoadModule('/src/gallery/useFavorites.js');
+	const { JournalNav } = await vite.ssrLoadModule('/src/gallery/JournalNav.jsx');
+	const grid = props => renderToStaticMarkup(createElement(JournalGrid, { images: [image, { ...image, id: 43 }], ...props }));
+	assert.doesNotMatch(grid({}), /journal-heart/);
+	assert.deepEqual(grid({ favorites: new Set([43]) }).match(/journal-heart" aria-pressed="\w+"/g), ['journal-heart" aria-pressed="false"', 'journal-heart" aria-pressed="true"']);
+	assert.doesNotMatch(renderToStaticMarkup(createElement(JournalDetails, { directory, image })), /journal-heart/);
+	assert.ok(!renderToStaticMarkup(createElement(JournalNav)).includes(i18n.t('nav.favorites')));
+	const list = [{ id: 1 }, { id: 2 }, { id: 3 }];
+	assert.deepEqual([neighborId(list, 1), neighborId(list, 3), neighborId([{ id: 1 }], 1)], [2, 2, null]);
+});
+
 test('light and dark follow the account presentation', async () => {
 	const { isDarkPresentation, modePresentation, PRESENTATIONS } = await vite.ssrLoadModule('/src/presentation.js');
 	assert.deepEqual(PRESENTATIONS.filter(id => !isDarkPresentation(id)), ['bright', 'titanium', 'old-rose', 'lagoon']);

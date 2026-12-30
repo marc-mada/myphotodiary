@@ -23,6 +23,7 @@ import { shareApi } from '../api/share';
 import { appSettingsApi } from '../api/appSettings';
 import { copyTextToClipboard } from '../clipboard';
 import { JournalBrand, JournalIcon } from '../gallery/JournalNav';
+import { neighborId, useFavorites } from '../gallery/useFavorites';
 import { WorldMap } from '../gallery/WorldMap';
 import { readPreferences, rememberPreferences } from '../gallery/journalSession';
 import { isDarkPresentation, modePresentation } from '../presentation';
@@ -152,7 +153,7 @@ function MobileSession({ onlineCapture, journal, dark, onSwitchMode, stripVisibl
 	// `browsedDirectory` (from ordinary navigation) already knows its own
 	// directory directly and doesn't need that resolution.
 	const [installOpen, setInstallOpen] = useState(false);
-	const [favorites, setFavorites] = useState(() => new Set());
+	const { favorites, toggle: saveFavorite, load: loadFavorites } = useFavorites(journal, reportError);
 	const [collection, setCollection] = useState(null);
 	const [searchActive, setSearchActive] = useState(false);
 	// The criteria of the search currently being browsed - what "Share
@@ -437,41 +438,14 @@ function MobileSession({ onlineCapture, journal, dark, onSwitchMode, stripVisibl
 		navigateTo(importResponse.directory.path, { path: importResponse.directory.path, indexed: true, imageCount: 1 });
 	}
 
-	// Hearts live in the account (30/12/2026): the same on every device.
-	async function loadFavorites() {
-		const ids = await meApi.favorites();
-		setFavorites(new Set(ids));
-		return ids;
-	}
-
-	useEffect(() => {
-		if (journal) loadFavorites().catch(reportError);
-	}, [journal]);
-
-	function markFavorite(id, favorite) {
-		setFavorites((prev) => {
-			const next = new Set(prev);
-			if (favorite) next.add(id);
-			else next.delete(id);
-			return next;
-		});
-	}
-
 	async function toggleFavorite(id) {
 		const favorite = !favorites.has(id);
 		setError(null);
-		markFavorite(id, favorite);
-		try {
-			await meApi.setFavorite(id, favorite);
-		} catch (err) {
-			markFavorite(id, !favorite);
-			reportError(err);
-			return;
-		}
+		if (!(await saveFavorite(id))) return;
 		if (collection?.type === 'favorites' && !favorite) {
 			const remaining = images.filter(item => item.id !== id);
 			setImages(remaining);
-			if (currentId === id) setCurrentId(remaining[Math.min(currentIndex, remaining.length - 1)]?.id ?? null);
+			if (currentId === id) setCurrentId(neighborId(images, id));
 			if (!remaining.length) showLibrary();
 		}
 	}

@@ -27,6 +27,8 @@ const shapes = {
 	moon: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
 	sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
 	menu: 'M4 6h16M4 12h16M4 18h16',
+	favorites: 'M12 20.5C5 15.5 3 12 3 8.8A4.8 4.8 0 0 1 12 6.5 4.8 4.8 0 0 1 21 8.8C21 12 19 15.5 12 20.5Z',
+	share: 'M9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M21 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M21 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M8.6 10.6l6.8-4.1 M8.6 13.4l6.8 4.1',
 	back: 'M4 12h16M10 6l-6 6 6 6',
 	edit: 'M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4',
 	strip: 'M3 4h18v16H3z M15 4v16m0-11h6m-6 6h6',
@@ -78,12 +80,13 @@ export function JournalHeader({ account, onHome, onSearch, onPublish, query, onQ
 	);
 }
 
-export function JournalNav({ active = 'gallery', onGallery, onSearch, onAdmin, onWorld, onLocate }) {
+export function JournalNav({ active = 'gallery', onGallery, onSearch, onAdmin, onWorld, onFavorites, onLocate }) {
 	const { t } = useTranslation();
 	const tabs = [
 		['gallery', onGallery],
 		['search', onSearch],
 		...(onWorld ? [['world', onWorld]] : []),
+		...(onFavorites ? [['favorites', onFavorites]] : []),
 		...(onAdmin ? [['admin', onAdmin]] : []),
 	];
 	return (

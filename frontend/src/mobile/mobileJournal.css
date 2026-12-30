@@ -123,7 +123,9 @@
 	letter-spacing: -0.045em;
 	overflow-wrap: anywhere;
 }
-.phone-photo-title { margin: 1rem 0 0.45rem; }
+/* Sticks to the top, so Share stays at hand anywhere in a long sequence. */
+.phone-photo-title { position: sticky; top: 0; z-index: 2; margin: 0.6rem 0 0.2rem; padding: 0.2rem 0; background: var(--paper); }
+.mobile-v3 .phone-photo-title button { background: var(--tint); color: var(--violet); padding-inline: 0.8rem; }
 .phone-photo-title h2 { font-size: 1.1rem; letter-spacing: -0.025em; }
 .phone-collection > p { color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
 .mobile-v3 .phone-parent { padding-left: 0; color: var(--violet); margin-top: 0.3rem; }

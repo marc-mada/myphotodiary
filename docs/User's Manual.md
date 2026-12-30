@@ -1392,6 +1392,15 @@ two. The button next to it hides or shows the filmstrip. Comments and tags are
 shown under the picture, with **Edit sequence** and **Edit details**
 beside them.
 
+**Favorites** — a heart appears when you point at a picture in the mosaic,
+and is always shown next to the picture's name under the viewer. Click it
+to add the picture to your personal favorites, the same ones as on
+mobile (§15.3). **Favorites**, in the left column, gathers them all: browse
+them like a sequence, share them all with **Share favorites**, or open a
+picture's own sequence with the folder button of its control bar. While
+you browse a sequence that contains some of your favorites, **Share
+favorites** above it shares only those.
+
 In a narrow window, the left column is folded away: open it with the
 menu button at the top left.
 
@@ -1412,6 +1421,8 @@ menu button at the top left.
   (nobody else sees them), stored in your account, and gathered under
   **Favorites** on the Gallery's first page.
 - **On this day** — pictures taken on today's date in previous years.
+- **Share** — the button above the pictures of a sequence, which stays
+  visible while you scroll, or the one under a picture in the viewer.
 - **Share favorites** — a fourth choice in the Share popup (§9.4): your
   favorites of the current sequence or, from the Favorites page, all of
   them. Like a shared search result, the link shows the list as it was
