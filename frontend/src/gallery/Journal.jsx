@@ -100,8 +100,14 @@ export function Thumbnail({ src, fallback }) {
 		: <img src={url} alt="" loading="lazy" decoding="async" onError={() => setUrl(url === fallback ? null : fallback)} />;
 }
 
-export function JournalGrid({ restorePhoto, images, currentId, onSelect, directory, onSequence, folders, onFolder, favorites, onFavorite, children }) {
-	const { t, i18n } = useTranslation();
+// Heads the sub-folders and the pictures of a folder, so that the two groups
+// are told apart at a glance.
+function SectionTitle({ icon, label, count }) {
+	return <h2 className="journal-section"><JournalIcon name={icon} />{label}{count > 0 && <span>{count}</span>}</h2>;
+}
+
+export function JournalGrid({ restorePhoto, images, currentId, onSelect, directory, folders, onFolder, favorites, onFavorite, children }) {
+	const { t } = useTranslation();
 	// Thumbnails share the application's origin and session cookie. Native lazy
 	// loading avoids starting a fetch for every item in a large sequence.
 	function restoreSelection(button) {
@@ -115,19 +121,15 @@ export function JournalGrid({ restorePhoto, images, currentId, onSelect, directo
 		<div className="journal-collection">
 			{directory && (
 				<section className="journal-intro">
-					<div className="journal-line">
-						<h1>{directory.path ? folderLabel(directory.path, i18n.language) : t('directoryTree.root')}</h1>
-						<button type="button" onClick={onSequence}><JournalIcon name="edit" />{t('journal.editSequence')}</button>
-					</div>
 					{directory.description && <p>{directory.description}</p>}
 					<Tags names={directory.attributeNames} />
 					{folders?.length > 0 && (
 						<>
-							<h2>{t('journal.folders')}</h2>
+							<SectionTitle icon="folder" label={t('journal.folders')} count={folders.length} />
 							<FolderTiles parent={directory.path} nodes={folders} onSelect={onFolder} />
 						</>
 					)}
-					<h2>{t('journal.count', { count: images.length })}</h2>
+					<SectionTitle icon="gallery" label={t('journal.media')} count={images.length} />
 				</section>
 			)}
 			<div className="journal-grid" role="group" aria-label={t('journal.grid')}>
@@ -147,7 +149,7 @@ export function JournalGrid({ restorePhoto, images, currentId, onSelect, directo
 	);
 }
 
-export function JournalToolbar({ path, onNavigate, hasImages, grid, onToggle, stripVisible, onToggleStrip, onShareFavorites }) {
+export function JournalToolbar({ path, onNavigate, hasImages, grid, onToggle, stripVisible, onToggleStrip, onShareFavorites, onSequence }) {
 	const { t, i18n } = useTranslation();
 	const parts = path ? path.split('/') : [];
 	const paths = ['', ...parts.map((_, i) => parts.slice(0, i + 1).join('/'))];
@@ -163,6 +165,9 @@ export function JournalToolbar({ path, onNavigate, hasImages, grid, onToggle, st
 					);
 				})}
 			</nav>
+			{onSequence && (
+				<button type="button" onClick={onSequence}><JournalIcon name="edit" />{t('journal.editSequence')}</button>
+			)}
 			{onShareFavorites && (
 				<button type="button" onClick={onShareFavorites}><JournalIcon name="share" />{t('mobile.shareFavorites')}</button>
 			)}
@@ -185,7 +190,7 @@ export function JournalToolbar({ path, onNavigate, hasImages, grid, onToggle, st
 }
 
 export function JournalFolders({ path, list, onSelect, onUp, disableShortcuts }) {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	useEffect(() => {
 		if (disableShortcuts) return;
 		function onKey(event) {
@@ -200,8 +205,7 @@ export function JournalFolders({ path, list, onSelect, onUp, disableShortcuts })
 	return (
 		<div className="journal-collection">
 			<section className="journal-intro">
-				<h1>{path ? folderLabel(path, i18n.language) : t('directoryTree.root')}</h1>
-				<h2>{t('journal.folders')}</h2>
+				<SectionTitle icon="folder" label={t('journal.folders')} count={list?.nodes?.length} />
 			</section>
 			{!list && <p role="status">{t('common.loading')}</p>}
 			{list?.error && <p role="alert">{t('journal.loadError')}</p>}
@@ -231,7 +235,7 @@ export function FolderTiles({ parent, nodes, onSelect }) {
 			{nodes.map((node) => (
 				<button type="button" key={node.path} onClick={() => onSelect(node)}>
 					<FolderCover key={covers.get(node.path)} url={covers.get(node.path)} />
-					<strong>{folderLabel(node.path, i18n.language)}</strong>
+					<strong><JournalIcon name="folder" />{folderLabel(node.path, i18n.language)}</strong>
 					{node.imageCount > 0 && <span>{t('journal.count', { count: node.imageCount })}</span>}
 				</button>
 			))}

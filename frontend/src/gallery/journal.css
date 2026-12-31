@@ -24,6 +24,7 @@
 	--soft: #f5f6fa;
 	--tint: #efedff;
 	--violet: #5b45d4;
+	--folder-line: #d3ccf8;
 	--frame: #eceef4;
 	--rail: clamp(220px, 18vw, 282px);
 	--gutter: clamp(18px, 2.8vw, 52px);
@@ -37,6 +38,7 @@
 	--soft: #22222d;
 	--tint: #342d55;
 	--violet: #bcb1ff;
+	--folder-line: #4d4480;
 	--frame: #101016;
 }
 
@@ -208,9 +210,18 @@
 .journal-toolbar nav {
 	margin-right: auto;
 	min-width: 0;
-	overflow-x: auto;
-	white-space: nowrap;
+	flex-wrap: wrap;
+	row-gap: 0;
+	align-items: baseline;
+	overflow-wrap: anywhere;
 	font-size: 0.9rem;
+}
+/* The current folder is the title of the page. */
+.journal-toolbar nav strong {
+	font-size: clamp(1.5rem, 1.9vw, 2.1rem);
+	font-weight: 750;
+	letter-spacing: -0.035em;
+	line-height: 1.2;
 }
 
 .journal-shell .journal-gallery .journal-toolbar nav button {
@@ -237,15 +248,30 @@
 	overflow-wrap: anywhere;
 }
 
-.journal-intro h1, .journal-intro h2 {
+.journal-intro h2 {
 	font-family: inherit;
 	color: var(--ink);
 	font-weight: 750;
 	letter-spacing: -0.04em;
-	margin: 0;
-	font-size: clamp(1.7rem, 2.2vw, 2.5rem);
+	margin: 1.6rem 0 0;
+	font-size: 1.2rem;
 }
-.journal-intro h2 { font-size: 1.2rem; margin-top: 1.6rem; }
+.journal-intro h2:first-child { margin-top: 0; }
+.journal-nav h2, .journal-section { display: flex; align-items: center; }
+.journal-nav h2 { gap: 0.8rem; }
+.journal-section { gap: 0.6rem; }
+.journal-section svg { flex: none; color: var(--violet); }
+.journal-section span {
+	padding: 0.1rem 0.55rem;
+	border-radius: 9px;
+	background: var(--soft);
+	color: var(--muted);
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+/* Pictures below sub-folders: a rule between the two groups. */
+.journal-folders + .journal-section { border-top: 1px solid var(--line); padding-top: 1.3rem; }
 .journal-intro p { margin: 0.5rem 0; white-space: pre-line; font-size: 0.95rem; }
 .journal-grid {
 	display: grid;
@@ -397,6 +423,41 @@
 	overflow-wrap: anywhere;
 	text-align: left;
 }
+
+/* Drawn as a real folder (tab, coloured pocket around the cover), where a
+   picture is a bare thumbnail. Phones keep their own tiles (mobileJournal.css). */
+.journal-folders strong svg { display: none; }
+.journal-gallery .journal-folders { gap: 1.5rem 1rem; padding-top: 11px; }
+.journal-shell .journal-gallery .journal-folders button {
+	position: relative;
+	overflow: visible;
+	padding: 0.5rem 0.5rem 0.8rem;
+	border-color: var(--folder-line);
+	border-radius: 0 14px 14px 14px;
+	background: var(--tint);
+}
+.journal-gallery .journal-folders button::before {
+	content: '';
+	position: absolute;
+	top: -11px;
+	left: -1px;
+	box-sizing: border-box;
+	width: 42%;
+	height: 11px;
+	border: 1px solid var(--folder-line);
+	border-bottom: none;
+	border-radius: 9px 9px 0 0;
+	background: var(--tint);
+}
+.journal-gallery .journal-folders .journal-cover { border-radius: 8px; }
+.journal-gallery .journal-folders button > :not(.journal-cover) { margin-inline: 0.35rem; }
+.journal-gallery .journal-folders strong svg {
+	display: inline-block;
+	vertical-align: -0.2em;
+	margin: 0 0.45rem 0 0;
+	color: var(--violet);
+}
+.app-shell.journal-shell .journal-folders button:hover::before { border-color: var(--violet); }
 
 .journal-folders svg { color: #b1a3ff; margin-bottom: 0.35rem; }
 .journal-folders strong { font-size: 1rem; text-transform: none; }

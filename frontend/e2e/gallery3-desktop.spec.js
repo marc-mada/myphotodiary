@@ -88,6 +88,10 @@ test('browsing: folder tiles, grid, viewer, filmstrip and path', async ({ page, 
 	await open(page, api, 'g3-browse');
 	await openSequence(page, '2021', 'March', 'G3 browsing');
 	await expect(tiles(page)).toHaveCount(3);
+	// The current folder is named once, as the end of the path.
+	await expect(page.locator('.gallery-main').getByText('G3 browsing', { exact: true })).toHaveCount(1);
+	await expect(page.locator('.journal-toolbar strong')).toHaveText('G3 browsing');
+	await expect(page.getByRole('heading', { name: 'Photos and videos' })).toBeVisible();
 	await expect.poll(() => tiles(page).nth(2).locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(128);
 
 	await tile(page, names[1]).locator('button[title]').first().click();

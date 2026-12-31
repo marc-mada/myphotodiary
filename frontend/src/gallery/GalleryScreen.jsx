@@ -624,6 +624,7 @@ export function GalleryScreen({
 							onToggle={() => { restorePhoto.current = grid ? null : currentId; setGrid(!grid); }}
 							stripVisible={stripVisible}
 							onToggleStrip={onToggleStrip}
+							onSequence={showGrid ? () => setOpenPopup('sequence') : undefined}
 							onShareFavorites={directory && images.some((img) => img.directoryId === directory.id && favorites.has(img.id)
 								&& (img.mediaType !== 'VIDEO' || videoSharingAllowed)) ? handleShareFavorites : undefined}
 						/>
@@ -643,7 +644,6 @@ export function GalleryScreen({
 							folders={currentFolders?.nodes}
 							onFolder={handleSelectNode}
 							directory={directory}
-							onSequence={() => setOpenPopup('sequence')}
 							images={decoratedImages}
 							favorites={favorites}
 							onFavorite={toggleFavorite}

@@ -25,7 +25,7 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false }, 
 after(() => vite.close());
 const { default: i18n } = await vite.ssrLoadModule('/src/i18n.js');
 await i18n.changeLanguage('en');
-const { JournalGrid, JournalDetails } = await vite.ssrLoadModule('/src/gallery/Journal.jsx');
+const { JournalGrid, JournalDetails, JournalToolbar } = await vite.ssrLoadModule('/src/gallery/Journal.jsx');
 const directory = { path: '2026/07/Sea', description: 'Our weekend', attributeNames: ['Trip'] };
 const image = {
 	id: 42, name: 'wave.jpg', description: 'Waves', rating: 3, attributeNames: ['Surf'],
@@ -76,7 +76,6 @@ test('only calendar month segments are localized', async () => {
 });
 
 test('the breadcrumb offers only ancestors as navigation targets', async () => {
-	const { JournalToolbar } = await vite.ssrLoadModule('/src/gallery/Journal.jsx');
 	const html = renderToStaticMarkup(createElement(JournalToolbar, { path: '2026/07/Sea' }));
 	assert.match(html, /Root<\/button>.*2026<\/button>.*July<\/button>.*aria-current="page">Sea/);
 });
@@ -120,7 +119,6 @@ test('the preview sidebar exposes administration and location only when availabl
 });
 
 test('the filmstrip toggle belongs to the viewer and reflects its open state', async () => {
-	const { JournalToolbar } = await vite.ssrLoadModule('/src/gallery/Journal.jsx');
 	const toolbar = (grid, stripVisible) => renderToStaticMarkup(createElement(JournalToolbar, {
 		path: '2026/07/Sea', grid, stripVisible, hasImages: true,
 	}));
@@ -131,8 +129,12 @@ test('the filmstrip toggle belongs to the viewer and reflects its open state', a
 
 test('the grid keeps the sequence description and tags separate from picture captions', () => {
 	const html = renderToStaticMarkup(createElement(JournalGrid, { directory, images: [image] }));
-	assert.match(html, /<h1>Sea<\/h1>.*Our weekend.*Trip.*1 item.*<\/section>.*Waves/);
-	assert.ok(html.includes(i18n.t('journal.editSequence')));
+	assert.match(html, /Our weekend.*Trip.*Photos and videos<span>1<\/span>.*<\/section>.*Waves/);
+	// The path in the toolbar names the folder, and carries the edit button.
+	assert.doesNotMatch(html, /Sea/);
+	const bar = renderToStaticMarkup(createElement(JournalToolbar, { path: 'Sea', hasImages: true, grid: true, onSequence() {} }));
+	assert.match(bar, /<strong aria-current="page">Sea<\/strong>/);
+	assert.ok(bar.includes(i18n.t('journal.editSequence')));
 });
 
 test('folder tiles preserve event names and omit zero counts for intermediate folders', async () => {
@@ -147,7 +149,7 @@ test('folder tiles preserve event names and omit zero counts for intermediate fo
 	const month = renderToStaticMarkup(createElement(JournalFolders, {
 		path: '2026/07', list: { nodes: [{ path: '2026/07/01', imageCount: 1 }] },
 	}));
-	assert.match(month, /<strong>01<\/strong>.*1 item/);
+	assert.match(month, /<strong>.*<\/svg>01<\/strong>.*1 item/);
 });
 
 test('the folder browser distinguishes loading, empty and failed lists', async () => {
@@ -202,7 +204,7 @@ test('mixed months show events and both direct pictures in the same grid view', 
 		folders: [{ path: '2023/03/Venise', imageCount: 9 }],
 		images: [image, { ...image, id: 58, description: 'Lagoon' }],
 	}));
-	assert.match(html, /March.*Venise.*9 items.*2 items.*Waves.*Lagoon/);
+	assert.match(html, /Folders<span>1<\/span>.*Venise.*9 items.*Photos and videos<span>2<\/span>.*Waves.*Lagoon/);
 });
 
 test('the preview keeps a home button and stable navigation in every section', async () => {

@@ -102,7 +102,7 @@ test('browsing: folders, path, viewer, filmstrip and pinch', async ({ page, api 
 	expect(await placed()).toMatchObject({ wide: true });
 	await page.setViewportSize({ width: 839, height: 412 });
 	await expect.poll(async () => (await placed()).wide).toBe(false);
-	expect((await placed()).left).toBeGreaterThan(700);
+	await expect.poll(async () => (await placed()).left).toBeGreaterThan(700);
 	await page.setViewportSize({ width: 412, height: 839 });
 	await expect.poll(async () => (await placed()).wide).toBe(true);
 
