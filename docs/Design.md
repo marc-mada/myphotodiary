@@ -1051,11 +1051,15 @@ whose thumbnail and copy follow the new name).
 A small frontend suite (`npm test`, Node's own test runner with server-side
 rendering, 37 tests) covers Gallery 3.0.
 
-The classic interface is covered by 21 browser journeys (31/12/2026,
-`frontend/e2e/`, Playwright): signing in, browsing, publishing pictures and a
+Both interfaces are covered by 40 browser journeys (31/12/2026,
+`frontend/e2e/`, Playwright). Classic, 21: signing in, browsing, publishing pictures and a
 video, comments, stars and tags, rotating, renaming, moving, deleting,
 searching, share links opened without an account, roles and groups,
 administration (11 on a computer, 10 on a phone with real touch events).
+Gallery 3.0, 19 (9 and 10): switching and light/dark mode, folder tiles, grid,
+viewer and filmstrip, publishing and cancelling, comments, stars, tags,
+favorites and their link, search, "On this day", photo map (fake tiles, the
+network is never used), roles, administration, narrow window.
 To run them, from `frontend/`:
 
 ```
@@ -1063,14 +1067,14 @@ npm run test:e2e
 ```
 
 It needs Google Chrome, plus Maven, Java and ffmpeg as for the backend, and
-takes about half a minute. `e2e/stack.js` starts its own backend and the
+takes under a minute. `e2e/stack.js` starts its own backend and the
 production build of the frontend on ports 18080 and 15183, with an empty
 database and photo folder in the system's temporary directory: the
 development database and photos are never touched. Every picture is generated
 (plain colours) — **never add a real photo to these tests**, this repository
 is public. When a journey fails, `frontend/test-results/` holds a screenshot
-and a trace of each step. Not covered: Gallery 3.0, real phones (share sheet,
-camera, iOS), the map, Batch Publish and backups.
+and a trace of each step. Not covered: real phones (share sheet, camera,
+iOS), the classic location map, Batch Publish and backups.
 
 ## 12. Known limitations / not yet built
 

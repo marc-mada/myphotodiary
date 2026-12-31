@@ -554,8 +554,11 @@ button {
    lightness. This darker blue (Tailwind's own blue-700) measures ~5.1:1 -
    comfortably AA-compliant - while still reading clearly as blue, not
    navy/near-black. */
-button:hover {
-	color: var(--mpd-button-hover-text);
+/* Not on touch screens: there :hover stays on the last button tapped. */
+@media (hover: hover) {
+	button:hover {
+		color: var(--mpd-button-hover-text);
+	}
 }
 
 /* Sign in (LoginForm) / Sign out (App.jsx's shared nav-account, top-right

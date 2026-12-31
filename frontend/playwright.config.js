@@ -57,5 +57,15 @@ export default defineConfig({
 			testMatch: 'classic-mobile.spec.js',
 			use: { ...devices['Pixel 7'] },
 		},
+		{
+			name: 'gallery3-desktop',
+			testMatch: 'gallery3-desktop.spec.js',
+			use: { viewport: { width: 1400, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] },
+		},
+		{
+			name: 'gallery3-mobile',
+			testMatch: 'gallery3-mobile.spec.js',
+			use: { ...devices['Pixel 7'] },
+		},
 	],
 });

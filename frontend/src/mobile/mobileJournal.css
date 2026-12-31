@@ -219,6 +219,7 @@
 .mobile-v3 .world-main > header button { font-size: 0.78rem; padding: 0.4rem; margin-left: auto; }
 .mobile-v3 .world-screen .gallery-sidebar[hidden] { display: none; }
 .mobile-v3 .world-screen .gallery-sidebar:not([hidden]) {
+	display: flex; /* .journal-shell hides the column on narrow screens (its folding menu) */
 	position: absolute;
 	inset: 0 auto 0 0;
 	z-index: 4;

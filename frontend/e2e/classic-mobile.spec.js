@@ -15,9 +15,9 @@
  ******************************************************************************/
 
 import { expect, expectPicture, photoFile, photoName, test } from './fixtures.js';
+import { pinch, recordSharedLinks, sharedLink, swipe, touch } from './phone.js';
 
-// The classic interface on a phone. The operating system's share sheet can't
-// be driven from here: navigator.share is replaced by a recorder.
+// The classic interface on a phone.
 
 const current = (page) => page.locator('.mobile-zoom-layer .mobile-visible-image').last();
 const footer = (page) => page.locator('.mobile-home-footer');
@@ -25,11 +25,7 @@ const header = (page) => page.locator('.mobile-home-header');
 const panel = (page) => page.locator('.mobile-side-panel');
 const mosaicThumbs = (page) => page.locator('.mobile-mosaic-thumb');
 
-test.beforeEach(async ({ page }) => {
-	await page.addInitScript(() => {
-		Object.defineProperty(navigator, 'share', { configurable: true, value: async (data) => { window.sharedLink = data.url; } });
-	});
-});
+test.beforeEach(({ page }) => recordSharedLinks(page));
 
 async function signIn(page, user = 'admin') {
 	await page.goto('/');
@@ -53,25 +49,6 @@ async function menu(page, entry) {
 	await panel(page).getByRole('button', { name: entry }).tap();
 }
 
-const sessions = new WeakMap();
-
-/** Real touch events: `points` is a list of finger positions over time. */
-async function touch(page, points) {
-	// One session per page: closing it cancels a gesture still being handled.
-	if (!sessions.has(page)) sessions.set(page, await page.context().newCDPSession(page));
-	const client = sessions.get(page);
-	const send = (type, fingers) => client.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([x, y], id) => ({ x, y, id })) });
-	await send('touchStart', points[0]);
-	for (const fingers of points.slice(1)) await send('touchMove', fingers);
-	await send('touchEnd', []);
-}
-
-async function swipe(page, dx) {
-	// Near the right edge: still on the picture when a side panel covers the rest.
-	const from = dx < 0 ? 390 : 390 - dx;
-	await touch(page, [[[from, 420]], [[from + dx / 2, 420]], [[from + dx, 420]]]);
-}
-
 /** A double tap on the part of the picture still showing. */
 async function closePanel(page) {
 	await touch(page, [[[380, 420]]]);
@@ -79,17 +56,6 @@ async function closePanel(page) {
 	await expect(panel(page).first()).not.toBeInViewport();
 	await expect(footer(page).getByRole('button', { name: 'Go' })).toBeInViewport({ ratio: 1 });
 }
-
-/** Two fingers moving from one distance to another. */
-async function pinch(page, from, to) {
-	const at = (distance) => [[206 - distance / 2, 420], [206 + distance / 2, 420]];
-	await touch(page, [at(from), at((from + to) / 2), at(to)]);
-}
-
-const sharedLink = async (page) => {
-	await expect.poll(() => page.evaluate(() => window.sharedLink)).toBeTruthy();
-	return page.evaluate(() => window.sharedLink);
-};
 
 test('signing in and out', async ({ page }) => {
 	await page.goto('/');

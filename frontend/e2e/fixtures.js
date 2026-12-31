@@ -98,6 +98,12 @@ class Api {
 	}
 }
 
+/** Map tiles without the network: OpenStreetMap is never called by these tests. */
+export function fakeMapTiles(page) {
+	const tile = readFileSync(join(SAMPLES_DIR, '1.jpg'));
+	return page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/jpeg', body: tile }));
+}
+
 export const test = base.extend({
 	api: async ({ playwright, baseURL }, use) => {
 		const request = await playwright.request.newContext({ baseURL });
