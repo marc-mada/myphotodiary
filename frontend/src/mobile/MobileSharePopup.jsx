@@ -41,11 +41,11 @@ import { MobileIcon } from './MobileIcon';
  * `shareLink`), where copying to the clipboard has no other visible
  * feedback of its own the way handing off to the OS share sheet does.
  *
- * Third button (20/11/2026, explicit ask): share the starred pictures of
+ * Starred button (20/11/2026, explicit ask): share the starred pictures of
  * the current sequence (at least one star) - only offered while browsing a
  * sequence, not a search result.
  *
- * Fourth button (30/12/2026, explicit ask, Gallery 3.0 only - the classic
+ * Favorites button (30/12/2026, third in the list since 01/01/2027, Gallery 3.0 only - the classic
  * mobile view has no hearts): share the user's own favorites, those of the
  * current sequence or, from the Favorites screen, all of them.
  */
@@ -68,14 +68,14 @@ export function MobileSharePopup({ open, onClose, onShareImage, onShareSequence,
 				{onShareSequence && <button type="button" onClick={onShareSequence} disabled={!canShareSequence || busy}>
 					<MobileIcon name="share" /> {sequenceLabel ?? t('mobile.shareCurrentSequence')}
 				</button>}
-				{onShareStarred && (
-					<button type="button" onClick={onShareStarred} disabled={!canShareStarred || busy}>
-						<MobileIcon name="share" /> {t('mobile.shareStarredImages')}
-					</button>
-				)}
 				{onShareFavorites && (
 					<button type="button" onClick={onShareFavorites} disabled={!canShareFavorites || busy}>
 						<MobileIcon name="share" /> {t('mobile.shareFavorites')}
+					</button>
+				)}
+				{onShareStarred && (
+					<button type="button" onClick={onShareStarred} disabled={!canShareStarred || busy}>
+						<MobileIcon name="share" /> {t('mobile.shareStarredImages')}
 					</button>
 				)}
 			</div>

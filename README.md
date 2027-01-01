@@ -146,7 +146,7 @@ on mobile), **Classic gallery** switches back. User's Manual, §15.
   redesigned upload with previews that can be cancelled at any time.
 - **Favorites**, on desktop and mobile: a heart on a picture adds it to
   your personal favorites, stored in your account and gathered on their
-  own page; **Share favorites** sends them as a link.
+  own page; **Share my favorites** sends them as a link.
 - **Light and dark modes** stored in your account, so they follow you
   from one device to another.
 

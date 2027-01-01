@@ -130,7 +130,7 @@ test('favorites: hearts, their page and their link', async ({ page, api, browser
 	await page.locator('.phone-collections').getByRole('button', { name: 'Favorites' }).tap();
 	await expect(pictures(page)).toHaveCount(2);
 	await page.locator('.phone-photo-title').getByRole('button', { name: 'Share' }).tap();
-	await page.getByRole('button', { name: 'Share favorites' }).tap();
+	await page.getByRole('button', { name: 'Share my favorites' }).tap();
 	const visitor = await (await browser.newContext()).newPage();
 	await visitor.goto(await sharedLink(page));
 	await expect(current(visitor)).toBeVisible();

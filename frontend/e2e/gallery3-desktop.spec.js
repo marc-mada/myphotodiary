@@ -181,7 +181,7 @@ test('favorites: hearts are personal, follow the account and can be shared', asy
 
 	await nav(page, 'Favorites').click();
 	await expect(tiles(page)).toHaveCount(2);
-	await page.getByRole('button', { name: 'Share favorites' }).click();
+	await page.getByRole('button', { name: 'Share my favorites' }).click();
 	const visitor = await (await browser.newContext()).newPage();
 	await visitor.goto(await copiedLink(page));
 	await expect(visitor.locator('.filmstrip-thumb-wrap')).toHaveCount(2);

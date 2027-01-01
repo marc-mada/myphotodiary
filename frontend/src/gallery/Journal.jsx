@@ -102,7 +102,7 @@ export function Thumbnail({ src, fallback }) {
 
 // Heads the sub-folders and the pictures of a folder, so that the two groups
 // are told apart at a glance.
-function SectionTitle({ icon, label, count }) {
+export function SectionTitle({ icon, label, count }) {
 	return <h2 className="journal-section"><JournalIcon name={icon} />{label}{count > 0 && <span>{count}</span>}</h2>;
 }
 

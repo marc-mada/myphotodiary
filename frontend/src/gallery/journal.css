@@ -425,18 +425,17 @@
 }
 
 /* Drawn as a real folder (tab, coloured pocket around the cover), where a
-   picture is a bare thumbnail. Phones keep their own tiles (mobileJournal.css). */
-.journal-folders strong svg { display: none; }
-.journal-gallery .journal-folders { gap: 1.5rem 1rem; padding-top: 11px; }
-.journal-shell .journal-gallery .journal-folders button {
+   picture is a bare thumbnail. */
+:is(.journal-gallery, .phone-collection) .journal-folders { gap: 1.5rem 1rem; padding-top: 11px; }
+.journal-shell :is(.journal-gallery, .phone-collection) .journal-folders button {
 	position: relative;
 	overflow: visible;
 	padding: 0.5rem 0.5rem 0.8rem;
-	border-color: var(--folder-line);
+	border: 1px solid var(--folder-line);
 	border-radius: 0 14px 14px 14px;
 	background: var(--tint);
 }
-.journal-gallery .journal-folders button::before {
+:is(.journal-gallery, .phone-collection) .journal-folders button::before {
 	content: '';
 	position: absolute;
 	top: -11px;
@@ -449,10 +448,9 @@
 	border-radius: 9px 9px 0 0;
 	background: var(--tint);
 }
-.journal-gallery .journal-folders .journal-cover { border-radius: 8px; }
-.journal-gallery .journal-folders button > :not(.journal-cover) { margin-inline: 0.35rem; }
-.journal-gallery .journal-folders strong svg {
-	display: inline-block;
+:is(.journal-gallery, .phone-collection) .journal-folders .journal-cover { border-radius: 8px; }
+:is(.journal-gallery, .phone-collection) .journal-folders button > :not(.journal-cover) { margin-inline: 0.35rem; }
+:is(.journal-gallery, .phone-collection) .journal-folders strong svg {
 	vertical-align: -0.2em;
 	margin: 0 0.45rem 0 0;
 	color: var(--violet);

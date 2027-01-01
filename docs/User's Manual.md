@@ -1396,7 +1396,7 @@ beside them.
 and is always shown next to the picture's name under the viewer. Click it
 to add the picture to your personal favorites, the same ones as on
 mobile (§15.3). **Favorites**, in the left column, gathers them all: browse
-them like a sequence, share them all with **Share favorites**, or open a
+them like a sequence, share them all with **Share my favorites**, or open a
 picture's own sequence with the folder button of its control bar. While
 you browse a sequence that contains some of your favorites, **Share
 favorites** above it shares only those.
@@ -1423,7 +1423,7 @@ menu button at the top left.
 - **On this day** — pictures taken on today's date in previous years.
 - **Share** — the button above the pictures of a sequence, which stays
   visible while you scroll, or the one under a picture in the viewer.
-- **Share favorites** — a fourth choice in the Share popup (§9.4): your
+- **Share my favorites** — the third choice in the Share popup (§9.4): your
   favorites of the current sequence or, from the Favorites page, all of
   them. Like a shared search result, the link shows the list as it was
   when you shared it, for 30 days, up to the maximum set in Admin →

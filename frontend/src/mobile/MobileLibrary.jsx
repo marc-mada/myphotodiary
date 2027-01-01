@@ -17,7 +17,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { JournalIcon } from '../gallery/JournalNav';
-import { FolderTiles, Thumbnail } from '../gallery/Journal';
+import { FolderTiles, SectionTitle, Thumbnail } from '../gallery/Journal';
 import { folderLabel } from '../gallery/journalPath';
 import { MobileIcon } from './MobileIcon';
 
@@ -148,11 +148,14 @@ export function MobileLibrary({ path, nodes, directory, images, currentId, searc
 			{collection && <p>{collection.type === 'favorites' ? t('mobile.personal') :
 				new Date(collection.date + 'T12:00:00').toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' })}</p>}
 			{!search && directory?.description && <p>{directory.description}</p>}
-			{!search && nodes.length > 0 && <FolderTiles parent={path} nodes={nodes} onSelect={onFolder} />}
+			{!search && nodes.length > 0 && <>
+				<SectionTitle icon="folder" label={t('journal.folders')} count={nodes.length} />
+				<FolderTiles parent={path} nodes={nodes} onSelect={onFolder} />
+			</>}
 			{images.length > 0 ? (
 				<>
 					<div className="phone-photo-title">
-						<h2>{t('journal.count', { count: images.length })}</h2>
+						<SectionTitle icon="gallery" label={t('journal.media')} count={images.length} />
 						<button type="button" onClick={onShare}><MobileIcon name="share" />{t('mobile.share')}</button>
 					</div>
 					<div ref={grid} className="phone-photos" style={{ paddingTop: range.paddingTop, paddingBottom: range.paddingBottom }}>
